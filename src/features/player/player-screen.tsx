@@ -25,6 +25,7 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { Pulse } from '@/components/ui/pulse';
 import { Segmented } from '@/components/ui/segmented';
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
+import { useLayout } from '@/lib/use-layout';
 import { matchOptions, staticDataOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
 import { MIN_TOUCH } from '@/theme/tokens';
@@ -121,6 +122,7 @@ const PlayerContent = ({ profile, status, refetchProfile }: ContentProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
+  const { inset } = useLayout();
   const isOnline = useIsOnline();
   const { platform, puuid } = profile;
 
@@ -181,7 +183,7 @@ const PlayerContent = ({ profile, status, refetchProfile }: ContentProps) => {
         scrollEventThrottle={16}
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingHorizontal: inset }}
         refreshControl={
           <RefreshControl
             refreshing={isPulling && isOnline}
@@ -192,7 +194,13 @@ const PlayerContent = ({ profile, status, refetchProfile }: ContentProps) => {
         }
         ListHeaderComponent={
           <View style={styles.header}>
-            <PlayerHero profile={profile} assets={assets} scrollY={scrollY} topInset={insets.top} />
+            <PlayerHero
+              profile={profile}
+              assets={assets}
+              scrollY={scrollY}
+              topInset={insets.top}
+              bleed={inset}
+            />
             {status ? (
               <Text
                 style={styles.status}

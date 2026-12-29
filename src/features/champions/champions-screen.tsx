@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
@@ -16,12 +16,11 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { ScreenTitle } from '@/components/ui/screen-title';
 import { describeError, OFFLINE } from '@/lib/describe-error';
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
+import { CARD_GAP as GAP, useLayout } from '@/lib/use-layout';
 import { staticDataOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
-import { MIN_TOUCH } from '@/theme/tokens';
+import { CONTENT_MAX, MIN_TOUCH } from '@/theme/tokens';
 
-const COLUMNS = 3;
-const GAP = 8;
 const ROLES = ['Fighter', 'Tank', 'Mage', 'Assassin', 'Marksman', 'Support'] as const;
 
 type Entry = { key: string; name: string; image: string; tags: string[] };
@@ -33,7 +32,7 @@ const ChampionsScreen = () => {
   const { theme } = useUnistyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, columns } = useLayout();
   const isOnline = useIsOnline();
   const query = useQuery(staticDataOptions());
   const [text, setText] = useState('');
@@ -70,7 +69,7 @@ const ChampionsScreen = () => {
   );
   const hasRoles = all.some((entry) => entry.tags.length > 0);
   const padding = theme.space.md;
-  const card = Math.floor((width - padding * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
+  const card = Math.floor((width - padding * 2 - GAP * (columns - 1)) / columns);
 
   const header = (
     <View style={styles.header}>
@@ -132,7 +131,9 @@ const ChampionsScreen = () => {
     <FlashList
       testID={TEST_IDS.champions.list}
       data={shown}
-      numColumns={COLUMNS}
+      // A different column count is a different grid: start it afresh.
+      key={columns}
+      numColumns={columns}
       keyExtractor={keyExtractor}
       style={styles.root}
       contentContainerStyle={{
@@ -174,7 +175,12 @@ const styles = StyleSheet.create((theme) => {
   return {
     root: { flex: 1, backgroundColor: theme.colors.background },
     // The list is padded by half a gap, and every cell by the other half.
-    header: { gap: theme.space.md, paddingHorizontal: GAP / 2, paddingBottom: theme.space.md },
+    header: {
+      gap: theme.space.md,
+      maxWidth: CONTENT_MAX,
+      paddingHorizontal: GAP / 2,
+      paddingBottom: theme.space.md,
+    },
     field: {
       flexDirection: 'row',
       alignItems: 'center',

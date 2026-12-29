@@ -20,6 +20,7 @@ import { describeError, OFFLINE } from '@/lib/describe-error';
 import { percent, winRate } from '@/lib/format';
 import { platformShort } from '@/lib/platforms';
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
+import { useLayout } from '@/lib/use-layout';
 import { ladderOptions, profileOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
 import { usePlatform } from '@/store/hooks';
@@ -78,6 +79,8 @@ const ROW_OUTER = { marginHorizontal: 16, marginBottom: 8 } as const;
 
 const LadderScreen = () => {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  const { inset } = useLayout();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -180,7 +183,7 @@ const LadderScreen = () => {
         onRefresh={pull}
         ListHeaderComponent={header}
         ListEmptyComponent={<Text style={styles.empty}>{t('ladder.empty')}</Text>}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{ paddingBottom: theme.space.lg, paddingHorizontal: inset }}
       />
     </View>
   );
@@ -189,7 +192,6 @@ const LadderScreen = () => {
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.background },
   header: { gap: theme.space.md, padding: theme.space.md },
-  listContent: { paddingBottom: theme.space.lg },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

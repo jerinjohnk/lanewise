@@ -19,6 +19,7 @@ import { TEST_IDS, testIdFor } from '@/lib/test-ids';
 import { clashOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
 import { usePlatform } from '@/store/hooks';
+import { COLUMN } from '@/theme/tokens';
 
 const dayFormat = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -120,7 +121,12 @@ const ClashScreen = () => {
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.space.md, paddingBottom: theme.space.xl, gap: theme.space.md },
+  content: {
+    ...COLUMN,
+    padding: theme.space.md,
+    paddingBottom: theme.space.xl,
+    gap: theme.space.md,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

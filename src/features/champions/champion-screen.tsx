@@ -25,16 +25,20 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { cardArt, splashArt } from '@/lib/ddragon';
 import { describeError, NOT_FOUND, OFFLINE } from '@/lib/describe-error';
 import { TEST_IDS } from '@/lib/test-ids';
+import { useLayout } from '@/lib/use-layout';
 import { championOptions, staticDataOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
-import { MIN_TOUCH } from '@/theme/tokens';
+import { COLUMN, MIN_TOUCH } from '@/theme/tokens';
 
 import { AbilityPanel } from './ability-panel';
 import { SkinCarousel } from './skin-carousel';
 
-const HERO = 440;
-// How much of the art stays clear above the name.
-const CLEAR = 250;
+// Splash art is 1215×717. The header shows as much of it as the window's width allows,
+// between a phone's height and most of a short window.
+const ASPECT = 1215 / 717;
+const HERO_MIN = 440;
+// How much of the header the name and roles cover at its foot.
+const TITLE = 190;
 const STATS = ['attack', 'defense', 'magic', 'difficulty'] as const;
 const LORE_LINES = 5;
 
@@ -45,6 +49,8 @@ const ChampionBody = ({ champion, version, championKey }: BodyProps) => {
   const { theme } = useUnistyles();
   const router = useRouter();
   const [loreOpen, setLoreOpen] = useState(false);
+  const { width, height } = useLayout();
+  const hero = Math.round(Math.max(HERO_MIN, Math.min(width / ASPECT, height * 0.62)));
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
@@ -54,9 +60,9 @@ const ChampionBody = ({ champion, version, championKey }: BodyProps) => {
   const art = useAnimatedStyle(() => {
     const y = scrollY.get();
     return {
-      opacity: interpolate(y, [0, HERO * 0.9], [1, 0.25], Extrapolation.CLAMP),
+      opacity: interpolate(y, [0, hero * 0.9], [1, 0.25], Extrapolation.CLAMP),
       transform: [
-        { translateY: interpolate(y, [0, HERO], [0, -HERO * 0.5], Extrapolation.CLAMP) },
+        { translateY: interpolate(y, [0, hero], [0, -hero * 0.5], Extrapolation.CLAMP) },
         { scale: interpolate(y, [-240, 0], [1.6, 1], Extrapolation.CLAMP) },
       ],
     };
@@ -79,7 +85,7 @@ const ChampionBody = ({ champion, version, championKey }: BodyProps) => {
 
   return (
     <View style={styles.root} testID={TEST_IDS.champion.screen}>
-      <Animated.View style={[styles.art, art]}>
+      <Animated.View style={[styles.art, { height: hero }, art]}>
         <Image
           source={splashArt(champion.id)}
           // The card art is usually cached already (it is what was tapped to get here),
@@ -104,7 +110,7 @@ const ChampionBody = ({ champion, version, championKey }: BodyProps) => {
         <LinearGradient
           colors={[`${background}00`, `${background}E6`, background]}
           locations={[0, 0.55, 1]}
-          style={styles.title}
+          style={[styles.title, { paddingTop: hero - TITLE }]}
         >
           <Animated.View entering={FadeInDown.duration(380)} style={styles.titleText}>
             <Text style={styles.epithet}>{champion.title}</Text>
@@ -128,78 +134,80 @@ const ChampionBody = ({ champion, version, championKey }: BodyProps) => {
         </LinearGradient>
 
         <View style={styles.body}>
-          <Animated.View entering={FadeInDown.delay(80).duration(380)} style={styles.card}>
-            <Text style={styles.heading} accessibilityRole="header">
-              {t('champion.stats')}
-            </Text>
-            {STATS.map((stat) => (
-              <View
-                key={stat}
-                style={styles.stat}
-                accessible
-                accessibilityLabel={t('champion.statValue', {
-                  label: t(`champion.stat.${stat}`),
-                  value: champion.info[stat],
-                })}
-              >
-                <Text style={styles.statLabel}>{t(`champion.stat.${stat}`)}</Text>
-                <View style={styles.statBar}>
-                  <ProgressBar value={champion.info[stat] / 10} color={statColors[stat]} />
-                </View>
-                <Text style={styles.statValue}>{champion.info[stat]}</Text>
-              </View>
-            ))}
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.delay(140).duration(380)} style={styles.card}>
-            <Text style={styles.heading} accessibilityRole="header">
-              {t('champion.abilities')}
-            </Text>
-            <AbilityPanel champion={champion} version={version} />
-          </Animated.View>
-
-          <View style={styles.section}>
-            <Text style={styles.heading} accessibilityRole="header">
-              {t('champion.skins')}
-            </Text>
-            <Text style={styles.hint}>{t('champion.skinsHint')}</Text>
-            <SkinCarousel champion={champion} onOpen={openSkin} />
-          </View>
-
-          <View style={styles.card}>
-            <Text style={styles.heading} accessibilityRole="header">
-              {t('champion.lore')}
-            </Text>
-            <Text style={styles.prose} numberOfLines={loreOpen ? undefined : LORE_LINES}>
-              {champion.lore}
-            </Text>
-            <PressableScale
-              testID={TEST_IDS.champion.loreButton}
-              accessibilityState={{ selected: loreOpen }}
-              onPress={() => {
-                setLoreOpen(!loreOpen);
-              }}
-              style={styles.more}
-            >
-              <Text style={styles.moreLabel}>
-                {t(loreOpen ? 'champion.readLess' : 'champion.readMore')}
-              </Text>
-            </PressableScale>
-          </View>
-
-          {champion.allytips.length > 0 ? (
-            <View style={styles.card}>
+          <View style={styles.column}>
+            <Animated.View entering={FadeInDown.delay(80).duration(380)} style={styles.card}>
               <Text style={styles.heading} accessibilityRole="header">
-                {t('champion.tips', { name: champion.name })}
+                {t('champion.stats')}
               </Text>
-              {champion.allytips.map((tip) => (
-                <View key={tip} style={styles.tip}>
-                  <View style={styles.bullet} />
-                  <Text style={styles.tipText}>{tip}</Text>
+              {STATS.map((stat) => (
+                <View
+                  key={stat}
+                  style={styles.stat}
+                  accessible
+                  accessibilityLabel={t('champion.statValue', {
+                    label: t(`champion.stat.${stat}`),
+                    value: champion.info[stat],
+                  })}
+                >
+                  <Text style={styles.statLabel}>{t(`champion.stat.${stat}`)}</Text>
+                  <View style={styles.statBar}>
+                    <ProgressBar value={champion.info[stat] / 10} color={statColors[stat]} />
+                  </View>
+                  <Text style={styles.statValue}>{champion.info[stat]}</Text>
                 </View>
               ))}
+            </Animated.View>
+
+            <Animated.View entering={FadeInDown.delay(140).duration(380)} style={styles.card}>
+              <Text style={styles.heading} accessibilityRole="header">
+                {t('champion.abilities')}
+              </Text>
+              <AbilityPanel champion={champion} version={version} />
+            </Animated.View>
+
+            <View style={styles.section}>
+              <Text style={styles.heading} accessibilityRole="header">
+                {t('champion.skins')}
+              </Text>
+              <Text style={styles.hint}>{t('champion.skinsHint')}</Text>
+              <SkinCarousel champion={champion} onOpen={openSkin} />
             </View>
-          ) : null}
+
+            <View style={styles.card}>
+              <Text style={styles.heading} accessibilityRole="header">
+                {t('champion.lore')}
+              </Text>
+              <Text style={styles.prose} numberOfLines={loreOpen ? undefined : LORE_LINES}>
+                {champion.lore}
+              </Text>
+              <PressableScale
+                testID={TEST_IDS.champion.loreButton}
+                accessibilityState={{ selected: loreOpen }}
+                onPress={() => {
+                  setLoreOpen(!loreOpen);
+                }}
+                style={styles.more}
+              >
+                <Text style={styles.moreLabel}>
+                  {t(loreOpen ? 'champion.readLess' : 'champion.readMore')}
+                </Text>
+              </PressableScale>
+            </View>
+
+            {champion.allytips.length > 0 ? (
+              <View style={styles.card}>
+                <Text style={styles.heading} accessibilityRole="header">
+                  {t('champion.tips', { name: champion.name })}
+                </Text>
+                {champion.allytips.map((tip) => (
+                  <View key={tip} style={styles.tip}>
+                    <View style={styles.bullet} />
+                    <Text style={styles.tipText}>{tip}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
         </View>
       </Animated.ScrollView>
     </View>
@@ -252,10 +260,10 @@ const styles = StyleSheet.create((theme) => {
   } as const;
   return {
     root: { flex: 1, backgroundColor: theme.colors.background },
-    art: { position: 'absolute', top: 0, left: 0, right: 0, height: HERO },
+    art: { position: 'absolute', top: 0, left: 0, right: 0 },
     content: { paddingBottom: theme.space.xl },
-    title: { paddingTop: CLEAR, paddingHorizontal: theme.space.md, paddingBottom: theme.space.md },
-    titleText: { gap: theme.space.xs },
+    title: { paddingHorizontal: theme.space.md, paddingBottom: theme.space.md },
+    titleText: { ...COLUMN, gap: theme.space.xs },
     epithet: {
       fontSize: theme.font.small,
       fontWeight: '700',
@@ -279,11 +287,8 @@ const styles = StyleSheet.create((theme) => {
     },
     roleLabel: { fontSize: theme.font.small, fontWeight: '600', color: theme.colors.text },
     // Opaque, so the art does not show through once the page has scrolled over it.
-    body: {
-      gap: theme.space.md,
-      padding: theme.space.md,
-      backgroundColor: theme.colors.background,
-    },
+    body: { padding: theme.space.md, backgroundColor: theme.colors.background },
+    column: { ...COLUMN, gap: theme.space.md },
     card,
     section: { gap: theme.space.xs, paddingVertical: theme.space.sm },
     heading: {

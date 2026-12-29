@@ -266,6 +266,7 @@
     "frameHint": "Drag sideways to choose the part to keep",
     "shareFailed": "Couldn’t prepare the picture. Check your connection and try again.",
     "wallpaperHint": "To use it as a wallpaper, choose Save Image, then set it from Photos.",
+    "wallpaperHintAndroid": "To use it as a wallpaper, save the picture, then set it from your gallery.",
     "shareFramed": "Share or save this part",
     "shape": {
       "tall": "Tall",

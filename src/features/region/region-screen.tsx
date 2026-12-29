@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { PLATFORMS } from '@/lib/platforms';
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
 import { usePlatform, usePlayerActions } from '@/store/hooks';
-import { MIN_TOUCH } from '@/theme/tokens';
+import { COLUMN, MIN_TOUCH } from '@/theme/tokens';
 
 const RegionScreen = () => {
   const router = useRouter();
@@ -48,7 +48,11 @@ const RegionScreen = () => {
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.space.md, paddingBottom: theme.space.xl },
+  content: {
+    ...COLUMN,
+    padding: theme.space.md,
+    paddingBottom: theme.space.xl,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

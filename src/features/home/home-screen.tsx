@@ -10,6 +10,7 @@ import { LegalNotice } from '@/components/ui/legal-notice';
 import { ScreenTitle } from '@/components/ui/screen-title';
 import { TEST_IDS } from '@/lib/test-ids';
 import { staticDataOptions } from '@/queries/riot';
+import { COLUMN } from '@/theme/tokens';
 
 import { RecentPlayers } from './recent-players';
 import { RotationStrip } from './rotation-strip';
@@ -51,7 +52,12 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.space.md, paddingBottom: theme.space.xl, gap: theme.space.lg },
+  content: {
+    ...COLUMN,
+    padding: theme.space.md,
+    paddingBottom: theme.space.xl,
+    gap: theme.space.lg,
+  },
   legal: { marginTop: theme.space.md },
 }));
 

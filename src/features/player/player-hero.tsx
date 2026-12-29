@@ -22,12 +22,14 @@ type Props = {
   assets: StaticData | undefined;
   scrollY: SharedValue<number>;
   topInset: number;
+  // How far the list is inset on each side; the glow reaches past it to the window's edge.
+  bleed: number;
 };
 
 const AVATAR = 88;
 const COLLAPSE = 140;
 
-const PlayerHero = ({ profile, assets, scrollY, topInset }: Props) => {
+const PlayerHero = ({ profile, assets, scrollY, topInset, bleed }: Props) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const solo = profile.ranks.find((r) => r.queue === 'solo');
@@ -52,7 +54,7 @@ const PlayerHero = ({ profile, assets, scrollY, topInset }: Props) => {
 
   return (
     <View>
-      <Animated.View style={[styles.glow, glow]}>
+      <Animated.View style={[styles.glow, { left: -bleed, right: -bleed }, glow]}>
         <LinearGradient
           colors={[`${tint}66`, `${tint}1A`, `${theme.colors.background}00`]}
           style={StyleSheet.absoluteFill}

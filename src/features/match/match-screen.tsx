@@ -19,8 +19,10 @@ import { SkeletonList } from '@/components/feedback/skeleton-list';
 import { describeError, OFFLINE } from '@/lib/describe-error';
 import { duration, queueName, timeAgo } from '@/lib/format';
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
+import { useLayout } from '@/lib/use-layout';
 import { matchOptions, staticDataOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
+import { COLUMN, CONTENT_MAX, PAGE_PADDING } from '@/theme/tokens';
 
 import { BuildSection } from './build-section';
 import { CompareBar } from './compare-bar';
@@ -28,6 +30,9 @@ import { ReplaySection } from './replay-section';
 import { ScoreboardRow } from './scoreboard-row';
 
 const BLUE = 100;
+// Two columns of cards stop growing here.
+const WIDE_MAX = 1180;
+const TWO_COLUMN_MIN = 840;
 const STATS = ['kills', 'gold', 'damage', 'vision', 'towers', 'dragons', 'barons'] as const;
 
 type BodyProps = { match: MatchDetail; platform: string; focus: string | undefined };
@@ -36,6 +41,9 @@ const MatchBody = ({ match, platform, focus }: BodyProps) => {
   const { t } = useTranslation();
   const router = useRouter();
   const { data: assets } = useQuery(staticDataOptions());
+  const { width } = useLayout();
+  // Two columns need room for a scoreboard beside the map: a large tablet, not a small one.
+  const wide = width >= TWO_COLUMN_MIN;
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -65,13 +73,12 @@ const MatchBody = ({ match, platform, focus }: BodyProps) => {
     ? t(myTeam.win ? 'match.victory' : 'match.defeat')
     : t(blue.win ? 'match.blue' : 'match.red');
 
-  return (
-    <ScrollView
-      testID={TEST_IDS.match.screen}
-      style={styles.root}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-    >
+  // A wide window gets two columns: the result and scoreboards beside the analysis.
+  const page = Math.min(width, wide ? WIDE_MAX : CONTENT_MAX);
+  const column = wide ? (page - PAGE_PADDING * 2 - PAGE_PADDING) / 2 : page - PAGE_PADDING * 2;
+
+  const summary = (
+    <>
       <Animated.View entering={FadeInDown.duration(300)} style={styles.card}>
         <Text
           testID={TEST_IDS.match.resultText}
@@ -105,15 +112,21 @@ const MatchBody = ({ match, platform, focus }: BodyProps) => {
           />
         ))}
       </Animated.View>
-
+    </>
+  );
+  const analysis = (
+    <>
       <Animated.View entering={FadeInDown.delay(140).duration(300)}>
         <BuildSection match={match} platform={platform} assets={assets} focus={focus} />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(180).duration(300)}>
-        <ReplaySection match={match} platform={platform} assets={assets} />
+        <ReplaySection match={match} platform={platform} assets={assets} width={column} />
       </Animated.View>
-
+    </>
+  );
+  const boards = (
+    <>
       {[blue, red].map((team, teamIndex) => (
         <Animated.View
           key={team.id}
@@ -143,6 +156,31 @@ const MatchBody = ({ match, platform, focus }: BodyProps) => {
             ))}
         </Animated.View>
       ))}
+    </>
+  );
+
+  return (
+    <ScrollView
+      testID={TEST_IDS.match.screen}
+      style={styles.root}
+      contentContainerStyle={wide ? styles.contentWide : styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      {wide ? (
+        <>
+          <View style={styles.side}>
+            {summary}
+            {boards}
+          </View>
+          <View style={styles.side}>{analysis}</View>
+        </>
+      ) : (
+        <>
+          {summary}
+          {analysis}
+          {boards}
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -185,7 +223,23 @@ const styles = StyleSheet.create((theme) => {
   const team = { fontSize: theme.font.body, fontWeight: '800' } as const;
   return {
     root: { flex: 1, backgroundColor: theme.colors.background },
-    content: { padding: theme.space.md, paddingBottom: theme.space.xl, gap: theme.space.md },
+    content: {
+      ...COLUMN,
+      padding: theme.space.md,
+      paddingBottom: theme.space.xl,
+      gap: theme.space.md,
+    },
+    contentWide: {
+      width: '100%',
+      maxWidth: WIDE_MAX,
+      alignSelf: 'center',
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: theme.space.md,
+      padding: theme.space.md,
+      paddingBottom: theme.space.xl,
+    },
+    side: { flex: 1, gap: theme.space.md },
     card,
     headline: (win: boolean) => ({
       fontSize: theme.font.title,

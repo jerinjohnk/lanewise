@@ -90,4 +90,23 @@ const ART_CLEAR = 'rgba(1, 10, 19, 0)';
 // Touch targets are at least this tall and wide.
 const MIN_TOUCH = 44;
 
-export { ART_CLEAR, ART_SCRIM, dark, light, MIN_TOUCH, ON_ART, ON_TIER, tierColor };
+// The space between a page's content and the window's edge.
+const PAGE_PADDING = 16;
+// Reading columns stop growing here; on a tablet the rest is margin.
+const CONTENT_MAX = 760;
+// For a ScrollView's content: fill a phone, sit centred in a wider window.
+const COLUMN = { width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center' } as const;
+
+export {
+  ART_CLEAR,
+  ART_SCRIM,
+  COLUMN,
+  CONTENT_MAX,
+  dark,
+  light,
+  MIN_TOUCH,
+  ON_ART,
+  ON_TIER,
+  PAGE_PADDING,
+  tierColor,
+};

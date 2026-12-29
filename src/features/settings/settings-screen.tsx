@@ -13,7 +13,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { PLATFORMS } from '@/lib/platforms';
 import { TEST_IDS } from '@/lib/test-ids';
 import { usePlatform, useSettingsActions, useThemeChoice } from '@/store/hooks';
-import { MIN_TOUCH } from '@/theme/tokens';
+import { COLUMN, MIN_TOUCH } from '@/theme/tokens';
 
 const THEMES = ['system', 'light', 'dark'] as const;
 
@@ -78,7 +78,12 @@ const SettingsScreen = () => {
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.space.md, paddingBottom: theme.space.xl, gap: theme.space.lg },
+  content: {
+    ...COLUMN,
+    padding: theme.space.md,
+    paddingBottom: theme.space.xl,
+    gap: theme.space.lg,
+  },
   group: { gap: theme.space.sm },
   label: {
     fontSize: theme.font.caption,

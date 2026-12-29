@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
 import { startSettingsSync } from '@/lib/apply-settings';
+import { useOrientationPolicy } from '@/lib/use-layout';
 import { persistOptions, queryClient, startQueryManagers } from '@/queries/query-client';
 import { dark, light } from '@/theme/tokens';
 
@@ -47,6 +48,7 @@ const navigationTheme = (scheme: 'light' | 'dark') => {
 const RootLayout = () => {
   const { t } = useTranslation();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  useOrientationPolicy();
   return (
     <PersistQueryClientProvider
       client={queryClient}

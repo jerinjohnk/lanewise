@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -49,6 +49,7 @@ const MARK = 18;
 const PX_PER_MINUTE = 34;
 const MS_PER_MINUTE = 650;
 const MAX_ROWS = 4;
+const MAP_MAX = 520;
 
 const ICONS = {
   kill: 'swords',
@@ -110,15 +111,20 @@ const PlayerDot = ({ xs, ys, steps, time, uri, blue }: DotProps) => {
   );
 };
 
-type BodyProps = { replay: Replay; match: MatchDetail; assets: StaticData | undefined };
+type BodyProps = {
+  replay: Replay;
+  match: MatchDetail;
+  assets: StaticData | undefined;
+  // The card's outer width.
+  width: number;
+};
 
-const ReplayBody = ({ replay, match, assets }: BodyProps) => {
+const ReplayBody = ({ replay, match, assets, width }: BodyProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
-  const { width } = useWindowDimensions();
-  // The card's inner width: the screen less the page's and the card's own padding.
-  const size = width - theme.space.md * 4;
-  const stripWidth = width - theme.space.md * 2;
+  // The map fills the card up to a size that still leaves the timeline on screen.
+  const size = Math.min(width - theme.space.md * 2, MAP_MAX);
+  const stripWidth = width;
   const last = replay.frames.length - 1;
   const [minute, setMinute] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -379,9 +385,14 @@ const ReplayBody = ({ replay, match, assets }: BodyProps) => {
   );
 };
 
-type Props = { match: MatchDetail; platform: string; assets: StaticData | undefined };
+type Props = {
+  match: MatchDetail;
+  platform: string;
+  assets: StaticData | undefined;
+  width: number;
+};
 
-const ReplaySection = ({ match, platform, assets }: Props) => {
+const ReplaySection = ({ match, platform, assets, width }: Props) => {
   const { t } = useTranslation();
   const query = useQuery(buildsOptions(platform, match.id));
   // Positions only make sense on the map they were recorded on.
@@ -420,7 +431,7 @@ const ReplaySection = ({ match, platform, assets }: Props) => {
           </PressableScale>
         </View>
       ) : null}
-      {replay ? <ReplayBody replay={replay} match={match} assets={assets} /> : null}
+      {replay ? <ReplayBody replay={replay} match={match} assets={assets} width={width} /> : null}
     </View>
   );
 };
@@ -444,6 +455,7 @@ const styles = StyleSheet.create((theme) => ({
   map: (size: number) => ({
     width: size,
     height: size,
+    alignSelf: 'center',
     overflow: 'hidden',
     borderRadius: theme.radius.md,
     borderWidth: 1,

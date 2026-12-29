@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Dimensions } from 'react-native';
 
 import { TEST_IDS, testIdFor } from '@/lib/test-ids';
 import { renderWithClient } from '@/lib/test-utils';
@@ -68,9 +69,22 @@ describe('ChampionScreen', () => {
 });
 
 describe('SkinViewer', () => {
+  const windowOf = (width: number, height: number) =>
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height, scale: 2, fontScale: 1 });
+
   beforeEach(() => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ key: '22', skin: '1' });
     mockApi(routes);
+    windowOf(390, 844);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('opens on the wide painting when the window is tablet sized', async () => {
+    windowOf(820, 1180);
+    await renderWithClient(<SkinViewer />);
+
+    expect(await screen.findByTestId(TEST_IDS.skins.shapeButton.wide)).toBeSelected();
   });
 
   it('starts on the chosen skin in its tall art and shares that', async () => {

@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -20,10 +20,14 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 import { cardArt, splashArt } from '@/lib/ddragon';
 import { shareImage } from '@/lib/share-image';
 import { TEST_IDS } from '@/lib/test-ids';
+import { WIDE_MIN } from '@/lib/use-layout';
 import { championOptions, staticDataOptions } from '@/queries/riot';
 import { ART_CLEAR, ART_SCRIM, MIN_TOUCH, ON_ART } from '@/theme/tokens';
 
 // Splash art is 1215×717.
+const WALLPAPER_HINT =
+  Platform.OS === 'android' ? 'skins.wallpaperHintAndroid' : 'skins.wallpaperHint';
+
 const ASPECT = 1215 / 717;
 const SHAPES = ['tall', 'wide'] as const;
 type Shape = (typeof SHAPES)[number];
@@ -157,7 +161,9 @@ const ViewerBody = ({ champion, start }: BodyProps) => {
   const { width, height } = useWindowDimensions();
   const last = champion.skins.length - 1;
   const [index, setIndex] = useState(Math.min(Math.max(0, start), last));
-  const [shape, setShape] = useState<Shape>('tall');
+  // The tall art is small (308×560): fine on a phone, soft on a tablet. A roomy or
+  // landscape window opens on the wide painting.
+  const [shape, setShape] = useState<Shape>(width >= WIDE_MIN || width > height ? 'wide' : 'tall');
   const [chrome, setChrome] = useState(true);
   const [framing, setFraming] = useState(false);
   const [share, setShare] = useState<'idle' | 'busy' | 'failed'>('idle');
@@ -302,9 +308,7 @@ const ViewerBody = ({ champion, start }: BodyProps) => {
                 {t('skins.shareFailed')}
               </Text>
             ) : (
-              <Text style={styles.hintText}>
-                {t(framing ? 'skins.frameHint' : 'skins.wallpaperHint')}
-              </Text>
+              <Text style={styles.hintText}>{t(framing ? 'skins.frameHint' : WALLPAPER_HINT)}</Text>
             )}
             {framing ? null : (
               <View style={styles.actions}>
