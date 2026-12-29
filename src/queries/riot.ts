@@ -4,7 +4,9 @@
 // inside Riot's rate limits: a finished match never changes, a rank changes per game.
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
+import { fetchChampion } from '@/api/champion';
 import {
+  fetchBuilds,
   fetchChallenges,
   fetchClash,
   fetchLadder,
@@ -37,6 +39,9 @@ const riotKeys = {
   challenges: (platform: string, puuid: string) =>
     [...riotKeys.player(platform, puuid), 'challenges'] as const,
   match: (platform: string, id: string) => [...riotKeys.all, 'match', platform, id] as const,
+  builds: (platform: string, id: string) =>
+    [...riotKeys.all, 'match', platform, id, 'builds'] as const,
+  champion: (version: string, id: string) => [...riotKeys.all, 'champion', version, id] as const,
   ladder: (platform: string, queue: LadderQueue) =>
     [...riotKeys.all, 'ladder', platform, queue] as const,
   rotation: (platform: string) => [...riotKeys.all, 'rotation', platform] as const,
@@ -77,6 +82,25 @@ const matchOptions = (platform: string, id: string) =>
     queryKey: riotKeys.match(platform, id),
     queryFn: ({ signal }) => fetchMatch(platform, id, signal),
     staleTime: Infinity,
+  });
+
+// Ability order and purchases for all ten players: one request, and it never changes.
+const buildsOptions = (platform: string, id: string) =>
+  queryOptions({
+    queryKey: riotKeys.builds(platform, id),
+    queryFn: ({ signal }) => fetchBuilds(platform, id, signal),
+    staleTime: Infinity,
+  });
+
+// A champion's record is fixed for a patch: the version is part of the key, so a new
+// patch is a new entry and the old one is never refetched.
+const championOptions = (version: string | undefined, id: string | undefined) =>
+  queryOptions({
+    queryKey: riotKeys.champion(version ?? '', id ?? ''),
+    queryFn: ({ signal }) => fetchChampion(version ?? '', id ?? '', signal),
+    enabled: Boolean(version && id),
+    staleTime: Infinity,
+    ...persisted,
   });
 
 const masteryOptions = (platform: string, puuid: string) =>
@@ -125,7 +149,9 @@ const clashOptions = (platform: string) =>
   });
 
 export {
+  buildsOptions,
   challengesOptions,
+  championOptions,
   clashOptions,
   ladderOptions,
   masteryOptions,

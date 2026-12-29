@@ -53,6 +53,7 @@ const match = (n: number, over: Partial<MatchSummary> = {}): MatchSummary => ({
 const detail: MatchDetail = {
   id: 'NA1_1',
   queueId: 420,
+  mapId: 11,
   endedAt: 1_700_000_000_000,
   durationSec: 1800,
   teams: [
@@ -104,7 +105,122 @@ const detail: MatchDetail = {
 
 const staticData: StaticData = {
   version: '15.1.1',
-  champions: { 22: { name: 'Ashe', image: 'Ashe' } },
+  champions: {
+    22: { name: 'Ashe', image: 'Ashe', tags: ['Marksman', 'Support'] },
+    86: { name: 'Garen', image: 'Garen', tags: ['Fighter', 'Tank'] },
+  },
 };
 
-export { detail, match, profile, staticData };
+// One champion's Data Dragon file, as the CDN serves it (descriptions carry markup).
+const championFile = {
+  data: {
+    Ashe: {
+      id: 'Ashe',
+      key: '22',
+      name: 'Ashe',
+      title: 'the Frost Archer',
+      lore: 'Iceborn warmother of the Avarosan tribe.',
+      tags: ['Marksman', 'Support'],
+      partype: 'Mana',
+      info: { attack: 7, defense: 3, magic: 2, difficulty: 4 },
+      allytips: ['Try to hit enemies with Volley.'],
+      enemytips: [],
+      skins: [
+        { num: 0, name: 'default' },
+        { num: 1, name: 'Freljord Ashe' },
+        { num: 2, name: 'Sherwood Forest Ashe' },
+        { num: 3, name: 'Sherwood Forest Ashe (Ruby)', parentSkin: 2 },
+      ],
+      spells: [
+        {
+          name: "Ranger's Focus",
+          description: 'Ashe builds Focus.<br><br><font color="#fff">Then fires.</font>',
+          image: { full: 'AsheQ.png' },
+          cooldownBurn: '0',
+          costBurn: '30',
+        },
+        {
+          name: 'Volley',
+          description: 'Fires arrows in a cone.',
+          image: { full: 'Volley.png' },
+          cooldownBurn: '18/14.5/11/7.5/4',
+          costBurn: '75/70/65/60/55',
+        },
+        {
+          name: 'Hawkshot',
+          description: 'Scouts the map.',
+          image: { full: 'AsheSpiritOfTheHawk.png' },
+          cooldownBurn: '5',
+          costBurn: '0',
+        },
+        {
+          name: 'Enchanted Crystal Arrow',
+          description: 'Launches a crystal arrow.',
+          image: { full: 'EnchantedCrystalArrow.png' },
+          cooldownBurn: '100/80/60',
+          costBurn: '100',
+        },
+      ],
+      passive: {
+        name: 'Frost Shot',
+        description: 'Attacks slow their target.',
+        image: { full: 'Ashe_P.png' },
+      },
+    },
+  },
+};
+
+// Ability order and purchases for the first two players of `detail`.
+const builds = {
+  builds: [
+    {
+      participantId: 1,
+      puuid: 'puuid-1',
+      skillOrder: [2, 1, 3, 2, 2, 4, 2, 1, 2, 1],
+      purchases: [
+        { at: 8, itemId: 1055 },
+        { at: 12, itemId: 2003 },
+        { at: 300, itemId: 3031 },
+      ],
+    },
+    { participantId: 2, puuid: 'other-100-1', skillOrder: [], purchases: [] },
+  ],
+  // Three frames a minute apart. Blue leads by 500 gold at the first minute.
+  replay: {
+    frames: [0, 60, 120].map((at, minute) => ({
+      at,
+      players: Array.from({ length: 10 }, (_, index) => ({
+        x: 1000 + index * 1200 + minute * 300,
+        y: 1000 + index * 1200 + minute * 300,
+        level: 1 + minute,
+        gold: 500 + minute * (index === 0 ? 800 : 300),
+      })),
+    })),
+    events: [
+      {
+        at: 75,
+        kind: 'kill',
+        x: 5000,
+        y: 5200,
+        actor: 1,
+        victim: 6,
+        team: 100,
+        assists: [2],
+        detail: '',
+      },
+      {
+        at: 90,
+        kind: 'dragon',
+        x: 9866,
+        y: 4414,
+        actor: 7,
+        victim: 0,
+        team: 200,
+        assists: [],
+        detail: 'FIRE_DRAGON',
+      },
+    ],
+  },
+};
+
+export { builds, championFile, detail, match, profile, staticData };

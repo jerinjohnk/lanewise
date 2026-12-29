@@ -15,7 +15,14 @@ type IconName =
   | 'globe'
   | 'arrowUp'
   | 'arrowDown'
-  | 'check';
+  | 'check'
+  | 'shield'
+  | 'share'
+  | 'lock'
+  | 'play'
+  | 'pause'
+  | 'swords'
+  | 'tower';
 
 type Props = { name: IconName; color: ColorValue; size?: number };
 
@@ -71,6 +78,32 @@ const Icon = ({ name, color, size = 22 }: Props) => {
       ) : null}
       {name === 'arrowUp' ? <Path d="M12 19V5M6 11l6-6 6 6" {...stroke} /> : null}
       {name === 'arrowDown' ? <Path d="M12 5v14M6 13l6 6 6-6" {...stroke} /> : null}
+      {name === 'shield' ? (
+        <Path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3zM12 8v8" {...stroke} />
+      ) : null}
+      {name === 'share' ? (
+        <Path
+          d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"
+          {...stroke}
+        />
+      ) : null}
+      {name === 'lock' ? (
+        <>
+          <Rect x={5} y={11} width={14} height={10} rx={2} {...stroke} />
+          <Path d="M8 11V8a4 4 0 0 1 8 0v3" {...stroke} />
+        </>
+      ) : null}
+      {name === 'play' ? <Path d="M8 5l11 7-11 7V5z" {...stroke} /> : null}
+      {name === 'pause' ? <Path d="M8 5v14M16 5v14" {...stroke} /> : null}
+      {name === 'swords' ? (
+        <Path
+          d="M5 4l10 10M4 4h3M4 4v3M13 16l3-3M17 20l-3-3M19 4L9 14M20 4h-3M20 4v3M11 16l-3-3M7 20l3-3"
+          {...stroke}
+        />
+      ) : null}
+      {name === 'tower' ? (
+        <Path d="M7 4h2v2h2V4h2v2h2V4h2v5l-2 2v7h2v2H7v-2h2v-7L7 9V4z" {...stroke} />
+      ) : null}
       {name === 'check' ? <Path d="M5 12.5l4.5 4.5L19 7" {...stroke} /> : null}
     </Svg>
   );

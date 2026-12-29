@@ -114,7 +114,12 @@ const FILL = { flex: 1 } as const;
 const styles = StyleSheet.create((theme) => ({
   root: { gap: theme.space.sm },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heading: { fontSize: theme.font.title, fontWeight: '700', color: theme.colors.text },
+  heading: {
+    fontSize: theme.font.title,
+    fontFamily: theme.family.display,
+    fontWeight: '700',
+    color: theme.colors.text,
+  },
   clear: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   clearLabel: { fontSize: theme.font.small, fontWeight: '600', color: theme.colors.accent },
   empty: { fontSize: theme.font.small, color: theme.colors.textMuted },

@@ -236,11 +236,192 @@ export function matchDetail(matchId) {
   return {
     id: matchId,
     queueId: mine.queueId,
+    mapId: 11,
     endedAt: mine.endedAt,
     durationSec: mine.durationSec,
     teams,
     participants,
   };
+}
+
+// The usual shape of a game: three basic abilities early, the ultimate at 6, 11 and 16.
+const SKILL_PATHS = [
+  [1, 3, 2, 1, 1, 4, 1, 3, 1, 3, 4, 3, 3, 2, 2, 4, 2, 2],
+  [3, 1, 2, 3, 3, 4, 3, 1, 3, 1, 4, 1, 1, 2, 2, 4, 2, 2],
+  [1, 2, 3, 1, 1, 4, 1, 2, 1, 2, 4, 2, 2, 3, 3, 4, 3, 3],
+];
+const STARTERS = [1055, 1056, 1054, 3850];
+const COMPONENTS = [1001, 1036, 1037, 1038, 1052, 1058, 3134, 3133];
+
+export function matchBuilds(matchId) {
+  const detail = matchDetail(matchId);
+  if (!detail) return null;
+  const rand = random(`builds:${matchId}`);
+  return {
+    builds: detail.participants.map((player, index) => {
+      const purchases = [
+        { at: between(rand, 5, 20), itemId: pick(rand, STARTERS) },
+        { at: between(rand, 5, 20), itemId: 2003 },
+      ];
+      let at = between(rand, 180, 300);
+      const finished = player.items.filter((id) => id > 0 && id !== 3340);
+      for (const itemId of finished) {
+        if (at >= detail.durationSec) break;
+        purchases.push({ at, itemId: pick(rand, COMPONENTS) });
+        if (rand() > 0.4) purchases.push({ at, itemId: pick(rand, COMPONENTS) });
+        at += between(rand, 120, 260);
+        purchases.push({ at: Math.min(at, detail.durationSec - 30), itemId });
+        at += between(rand, 90, 240);
+      }
+      return {
+        participantId: index + 1,
+        puuid: player.puuid,
+        skillOrder: pick(rand, SKILL_PATHS).slice(0, player.champLevel),
+        purchases,
+      };
+    }),
+    replay: matchReplay(detail),
+  };
+}
+
+// Summoner's Rift, in the game's own units (about 0 to 14,800 on both axes).
+const BLUE_BASE = [700, 700];
+const RED_BASE = [14100, 14100];
+const LANES = {
+  TOP: [BLUE_BASE, [1300, 13400], RED_BASE],
+  MIDDLE: [BLUE_BASE, [7400, 7400], RED_BASE],
+  BOTTOM: [BLUE_BASE, [13400, 1300], RED_BASE],
+};
+const CAMPS = {
+  100: [
+    [3800, 7900],
+    [7000, 5400],
+    [7800, 4000],
+    [2200, 8400],
+    [9866, 4414],
+  ],
+  200: [
+    [11000, 6900],
+    [7800, 9400],
+    [7000, 10800],
+    [12600, 6400],
+    [5007, 10471],
+  ],
+};
+const DRAGON_PIT = [9866, 4414];
+const BARON_PIT = [5007, 10471];
+const DRAGONS = ['FIRE_DRAGON', 'WATER_DRAGON', 'EARTH_DRAGON', 'AIR_DRAGON'];
+const LANE_KEYS = ['TOP_LANE', 'MID_LANE', 'BOT_LANE'];
+
+// A point `s` of the way (0 to 1) along a lane's three corners.
+const along = ([a, b, c], s) => {
+  const [from, to, t] = s < 0.5 ? [a, b, s * 2] : [b, c, (s - 0.5) * 2];
+  return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+};
+
+function matchReplay(detail) {
+  const rand = random(`replay:${detail.id}`);
+  const minutes = Math.max(2, Math.round(detail.durationSec / 60));
+  const blueWon = detail.teams.find((team) => team.id === 100)?.win ?? true;
+  const frames = [];
+  for (let minute = 0; minute <= minutes; minute += 1) {
+    const progress = minute / minutes;
+    // The winning side pushes further up the lanes as the game goes on.
+    const push = (blueWon ? 1 : -1) * progress * 0.22 + (rand() - 0.5) * 0.06;
+    frames.push({
+      at: Math.min(minute * 60, detail.durationSec),
+      players: detail.participants.map((player) => {
+        const blue = player.teamId === 100;
+        const jitter = () => (rand() - 0.5) * 900;
+        let spot;
+        if (minute === 0) {
+          spot = blue ? BLUE_BASE : RED_BASE;
+        } else if (player.position === 'JUNGLE') {
+          spot = pick(rand, CAMPS[player.teamId]);
+        } else {
+          const lane =
+            LANES[player.position === 'UTILITY' ? 'BOTTOM' : player.position] ?? LANES.MIDDLE;
+          // After the laning phase everyone drifts towards the middle of the map.
+          const used = minute > 14 && rand() > 0.5 ? LANES.MIDDLE : lane;
+          spot = along(used, 0.5 + push + (blue ? -0.035 : 0.035));
+        }
+        const x = minute === 0 ? spot[0] : spot[0] + jitter();
+        const y = minute === 0 ? spot[1] : spot[1] + jitter();
+        return {
+          x: Math.round(Math.min(14600, Math.max(200, x))),
+          y: Math.round(Math.min(14600, Math.max(200, y))),
+          level: Math.max(1, Math.min(player.champLevel, 1 + Math.round(progress * 17))),
+          gold: Math.round(500 + player.gold * progress),
+        };
+      }),
+    });
+  }
+
+  const at = (from = 90) => between(rand, from, Math.max(from + 1, detail.durationSec - 20));
+  const where = (seconds, index) => {
+    const frame = frames[Math.min(frames.length - 1, Math.round(seconds / 60))];
+    return frame.players[index];
+  };
+  const events = [];
+  detail.participants.forEach((player, index) => {
+    const foes = detail.participants
+      .map((other, position) => ({ other, position }))
+      .filter(({ other }) => other.teamId !== player.teamId);
+    const friends = detail.participants
+      .map((other, position) => ({ other, position }))
+      .filter(({ other, position }) => other.teamId === player.teamId && position !== index);
+    for (let kill = 0; kill < player.kills; kill += 1) {
+      const seconds = at();
+      const spot = where(seconds, index);
+      events.push({
+        at: seconds,
+        kind: 'kill',
+        x: spot.x,
+        y: spot.y,
+        actor: index + 1,
+        victim: pick(rand, foes).position + 1,
+        team: player.teamId,
+        assists: rand() > 0.4 ? [pick(rand, friends).position + 1] : [],
+        detail: '',
+      });
+    }
+  });
+  for (const team of detail.teams) {
+    const blue = team.id === 100;
+    const members = detail.participants
+      .map((player, index) => ({ player, index }))
+      .filter(({ player }) => player.teamId === team.id);
+    const objective = (kind, spot, from, detailText) => {
+      events.push({
+        at: at(from),
+        kind,
+        x: Math.round(spot[0]),
+        y: Math.round(spot[1]),
+        actor: pick(rand, members).index + 1,
+        victim: 0,
+        team: team.id,
+        assists: [],
+        detail: detailText,
+      });
+    };
+    for (let tower = 0; tower < team.towers; tower += 1) {
+      const lane = tower % 3;
+      const depth = 0.12 + (Math.floor(tower / 3) % 3) * 0.1;
+      // Towers fall on the other side's half of the lane.
+      const spot = along(Object.values(LANES)[lane], blue ? 0.5 + depth : 0.5 - depth);
+      objective('tower', spot, 420 + tower * 60, LANE_KEYS[lane]);
+    }
+    for (let dragon = 0; dragon < team.dragons; dragon += 1) {
+      objective('dragon', DRAGON_PIT, 300 + dragon * 300, pick(rand, DRAGONS));
+    }
+    for (let herald = 0; herald < team.heralds; herald += 1) {
+      objective('herald', BARON_PIT, 480, '');
+    }
+    for (let baron = 0; baron < team.barons; baron += 1) {
+      objective('baron', BARON_PIT, 1200, '');
+    }
+  }
+  return { frames, events: events.sort((a, b) => a.at - b.at) };
 }
 
 export function mastery(puuid) {

@@ -113,6 +113,7 @@ export function shapeMatchDetail(match) {
   return {
     id: metadata.matchId,
     queueId: num(info.queueId),
+    mapId: num(info.mapId),
     endedAt: num(info.gameEndTimestamp) || num(info.gameCreation) + num(info.gameDuration) * 1000,
     durationSec: num(info.gameDuration),
     teams,
@@ -269,7 +270,7 @@ export function shapeLadder(league, names, size) {
 export function shapeChampions(version, json) {
   const champions = {};
   for (const champ of Object.values(json.data ?? {})) {
-    champions[champ.key] = { name: champ.name, image: champ.id };
+    champions[champ.key] = { name: champ.name, image: champ.id, tags: champ.tags ?? [] };
   }
   return { version, champions };
 }
@@ -310,6 +311,7 @@ export function trimMatch(match) {
     metadata: { matchId: match.metadata?.matchId },
     info: {
       queueId: info.queueId,
+      mapId: info.mapId,
       gameCreation: info.gameCreation,
       gameDuration: info.gameDuration,
       gameEndTimestamp: info.gameEndTimestamp,
@@ -327,4 +329,120 @@ export function trimMatch(match) {
       })),
     },
   };
+}
+
+const MAX_PURCHASES = 80;
+
+/**
+ * A match timeline (about 1 MB) cut down to each player's build: the ability taken at
+ * every level and what they bought, in order. This is what the server caches.
+ */
+export function shapeBuilds(timeline) {
+  const info = timeline.info ?? {};
+  const builds = new Map(
+    (info.participants ?? []).map((p) => [
+      p.participantId,
+      { participantId: p.participantId, puuid: p.puuid, skillOrder: [], purchases: [] },
+    ]),
+  );
+  for (const frame of info.frames ?? []) {
+    for (const event of frame.events ?? []) {
+      const build = builds.get(event.participantId);
+      if (!build) continue;
+      if (event.type === 'SKILL_LEVEL_UP' && event.levelUpType === 'NORMAL') {
+        build.skillOrder.push(event.skillSlot);
+      } else if (event.type === 'ITEM_PURCHASED') {
+        build.purchases.push({ at: Math.round(event.timestamp / 1000), itemId: event.itemId });
+      } else if (event.type === 'ITEM_UNDO' && event.beforeId) {
+        // A purchase taken back in the shop never happened as far as the build goes.
+        const last = build.purchases.findLastIndex((p) => p.itemId === event.beforeId);
+        if (last >= 0) build.purchases.splice(last, 1);
+      }
+    }
+  }
+  return {
+    builds: [...builds.values()]
+      .sort((a, b) => a.participantId - b.participantId)
+      .map((build) => ({ ...build, purchases: build.purchases.slice(0, MAX_PURCHASES) })),
+  };
+}
+
+const BLUE_TEAM = 100;
+const RED_TEAM = 200;
+// In a timeline the first five participants are the blue side.
+const teamOf = (participantId) => (participantId >= 1 && participantId <= 5 ? BLUE_TEAM : RED_TEAM);
+const otherTeam = (team) => (team === BLUE_TEAM ? RED_TEAM : BLUE_TEAM);
+const MONSTERS = {
+  DRAGON: 'dragon',
+  BARON_NASHOR: 'baron',
+  RIFTHERALD: 'herald',
+  HORDE: 'grubs',
+  ATAKHAN: 'atakhan',
+};
+const MAX_EVENTS = 300;
+
+/**
+ * The same timeline as a replay: where every player stood at each one-minute frame, with
+ * their level and gold, and the kills, towers and monsters that fell, each with its place
+ * on the map.
+ */
+export function shapeReplay(timeline) {
+  const info = timeline.info ?? {};
+  const ids = (info.participants ?? []).map((p) => p.participantId).sort((a, b) => a - b);
+  const frames = (info.frames ?? []).map((frame) => ({
+    at: Math.round(num(frame.timestamp) / 1000),
+    players: ids.map((id) => {
+      const p = frame.participantFrames?.[id] ?? {};
+      return {
+        x: num(p.position?.x),
+        y: num(p.position?.y),
+        level: num(p.level),
+        gold: num(p.totalGold),
+      };
+    }),
+  }));
+  const events = [];
+  for (const frame of info.frames ?? []) {
+    for (const event of frame.events ?? []) {
+      const base = {
+        at: Math.round(num(event.timestamp) / 1000),
+        x: num(event.position?.x),
+        y: num(event.position?.y),
+        actor: num(event.killerId),
+        victim: 0,
+        assists: event.assistingParticipantIds ?? [],
+        detail: '',
+      };
+      if (event.type === 'CHAMPION_KILL') {
+        events.push({
+          ...base,
+          kind: 'kill',
+          victim: num(event.victimId),
+          // A death with no killer (a tower or a monster) counts for the other side.
+          team: base.actor ? teamOf(base.actor) : otherTeam(teamOf(event.victimId)),
+        });
+      } else if (event.type === 'BUILDING_KILL') {
+        events.push({
+          ...base,
+          kind: event.buildingType === 'INHIBITOR_BUILDING' ? 'inhibitor' : 'tower',
+          // `teamId` is the side that lost the building.
+          team: otherTeam(event.teamId),
+          detail: event.laneType ?? '',
+        });
+      } else if (event.type === 'ELITE_MONSTER_KILL' && MONSTERS[event.monsterType]) {
+        events.push({
+          ...base,
+          kind: MONSTERS[event.monsterType],
+          team: num(event.killerTeamId) || teamOf(base.actor),
+          detail: event.monsterSubType ?? '',
+        });
+      }
+    }
+  }
+  return { frames, events: events.slice(0, MAX_EVENTS) };
+}
+
+/** Everything the app reads from a timeline, shaped once and cached together. */
+export function shapeTimeline(timeline) {
+  return { ...shapeBuilds(timeline), replay: shapeReplay(timeline) };
 }

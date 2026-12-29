@@ -58,6 +58,7 @@ function routes(service) {
     [`^/v1/players/${PLATFORM}/${PUUID}/mastery$`, (m) => service.mastery(m[1], m[2]), 120],
     [`^/v1/players/${PLATFORM}/${PUUID}/challenges$`, (m) => service.challenges(m[1], m[2]), 120],
     [`^/v1/matches/${PLATFORM}/${MATCH_ID}$`, (m) => service.matchDetail(m[1], m[2]), 86400],
+    [`^/v1/matches/${PLATFORM}/${MATCH_ID}/builds$`, (m) => service.matchBuilds(m[1], m[2]), 86400],
     [`^/v1/platform/${PLATFORM}/ladder/(solo|flex)$`, (m) => service.ladder(m[1], m[2]), 300],
     [`^/v1/platform/${PLATFORM}/rotation$`, (m) => service.rotation(m[1]), 600],
     [`^/v1/platform/${PLATFORM}/status$`, (m) => service.status(m[1]), 30],

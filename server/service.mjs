@@ -12,6 +12,7 @@ import {
   shapeProfile,
   shapeStatus,
   trimMatch,
+  shapeTimeline,
 } from './shape.mjs';
 
 const DDRAGON = 'https://ddragon.leagueoflegends.com';
@@ -110,6 +111,15 @@ export function createLiveService(riot, staticData = createStaticData()) {
       return shapeMatchDetail(await match(platform, id));
     },
 
+    async matchBuilds(platform, id) {
+      return riot.get(
+        matchRegion(platform),
+        `/lol/match/v5/matches/${id}/timeline`,
+        TTL.match,
+        shapeTimeline,
+      );
+    },
+
     async mastery(platform, puuid) {
       return shapeMastery(
         await riot.get(
@@ -184,6 +194,9 @@ export function createFixtureService(staticData = createStaticData()) {
     },
     async matchDetail(_platform, id) {
       return fx.matchDetail(id) ?? notFound();
+    },
+    async matchBuilds(_platform, id) {
+      return fx.matchBuilds(id) ?? notFound();
     },
     async mastery(_platform, puuid) {
       return fx.mastery(puuid);

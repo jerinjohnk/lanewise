@@ -13,6 +13,7 @@ const icon = (name: IconName) => {
 };
 
 const SEARCH = icon('search');
+const SHIELD = icon('shield');
 const TROPHY = icon('trophy');
 const CALENDAR = icon('calendar');
 const SLIDERS = icon('sliders');
@@ -23,6 +24,7 @@ const TabsLayout = () => {
     // Each tab draws its own large title, so the navigator's header is off.
     <Tabs screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: SEARCH }} />
+      <Tabs.Screen name="champions" options={{ title: t('tabs.champions'), tabBarIcon: SHIELD }} />
       <Tabs.Screen name="ladder" options={{ title: t('tabs.ladder'), tabBarIcon: TROPHY }} />
       <Tabs.Screen name="clash" options={{ title: t('tabs.clash'), tabBarIcon: CALENDAR }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: SLIDERS }} />

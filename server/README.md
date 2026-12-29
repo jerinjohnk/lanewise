@@ -47,6 +47,7 @@ GET /v1/players/:platform/:puuid/matches?start=0&count=10
 GET /v1/players/:platform/:puuid/mastery
 GET /v1/players/:platform/:puuid/challenges
 GET /v1/matches/:platform/:matchId
+GET /v1/matches/:platform/:matchId/builds   (each player's build, plus the map replay)
 GET /v1/platform/:platform/ladder/(solo|flex)
 GET /v1/platform/:platform/rotation
 GET /v1/platform/:platform/status

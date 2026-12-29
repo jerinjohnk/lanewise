@@ -1,6 +1,7 @@
 {
   "tabs": {
     "home": "Search",
+    "champions": "Champions",
     "ladder": "Ladder",
     "clash": "Clash",
     "settings": "Settings"
@@ -32,7 +33,10 @@
   "player": {
     "level": "Level {{level}}",
     "unranked": "Unranked",
-    "queue": { "solo": "Solo / Duo", "flex": "Flex" },
+    "queue": {
+      "solo": "Solo / Duo",
+      "flex": "Flex"
+    },
     "record": "{{wins}}W {{losses}}L",
     "lp": "{{lp}} LP",
     "winRate": "{{rate}} win rate",
@@ -66,7 +70,47 @@
       "towers": "Towers",
       "dragons": "Dragons",
       "barons": "Barons"
-    }
+    },
+    "build": "Build",
+    "buildHint": "Ability order and purchases for one player. Pick a champion.",
+    "buildPlayer": "{{name}}, {{champion}}",
+    "skillOrder": "Ability order",
+    "maxOrder": "Max order",
+    "skillSequence": "Abilities by level: {{sequence}}",
+    "levelColumn": "Level",
+    "purchases": "Purchases",
+    "purchaseGroup": "At {{time}}: {{count}} item",
+    "purchaseGroup_other": "At {{time}}: {{count}} items",
+    "finalBuild": "Final items",
+    "buildFailed": "Couldn’t load the build for this game.",
+    "noBuild": "No build data for this player.",
+    "replay": "Replay",
+    "replayHint": "Where everyone was, minute by minute, and what fell where.",
+    "replayPlay": "Play",
+    "replayPause": "Pause",
+    "replayTime": "Game time",
+    "replayLead": "{{team}} +{{gold}} gold",
+    "replayEven": "Gold even",
+    "replayQuiet": "Nothing fell in this stretch.",
+    "replayFailed": "Couldn’t load the replay for this game.",
+    "replayNote": "Positions are recorded once a minute; movement in between is estimated.",
+    "event": {
+      "kill": "{{actor}} killed {{victim}}",
+      "executed": "{{victim}} was executed",
+      "tower": "{{team}} destroyed a tower",
+      "inhibitor": "{{team}} destroyed an inhibitor",
+      "dragon": "{{team}} took a dragon",
+      "baron": "{{team}} took Baron",
+      "herald": "{{team}} took the Rift Herald",
+      "grubs": "{{team}} took a Voidgrub",
+      "atakhan": "{{team}} took Atakhan",
+      "jump": "{{time}}: {{what}}"
+    },
+    "side": {
+      "blue": "Blue",
+      "red": "Red"
+    },
+    "replayMore": "and {{count}} more"
   },
   "insights": {
     "summary": "Last {{games}} games",
@@ -121,7 +165,11 @@
   "settings": {
     "title": "Settings",
     "theme": "Appearance",
-    "themeOption": { "system": "System", "light": "Light", "dark": "Dark" },
+    "themeOption": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "region": "Region",
     "about": "About",
     "version": "Version {{version}}"
@@ -136,7 +184,8 @@
     "loading": "Loading"
   },
   "action": {
-    "retry": "Retry"
+    "retry": "Retry",
+    "cancel": "Cancel"
   },
   "problem": {
     "offline": {
@@ -166,6 +215,61 @@
     "unknown": {
       "title": "Couldn't load this",
       "body": "Check your connection."
+    }
+  },
+  "champions": {
+    "title": "Champions",
+    "subtitle": "{{count}} champions. Tap one for abilities, skins and artwork.",
+    "searchPlaceholder": "Find a champion",
+    "searchLabel": "Find a champion by name",
+    "allRoles": "All",
+    "empty": "No champion matches that.",
+    "role": {
+      "Fighter": "Fighter",
+      "Tank": "Tank",
+      "Mage": "Mage",
+      "Assassin": "Assassin",
+      "Marksman": "Marksman",
+      "Support": "Support"
+    }
+  },
+  "champion": {
+    "back": "Back",
+    "stats": "Play style",
+    "stat": {
+      "attack": "Attack",
+      "defense": "Defense",
+      "magic": "Magic",
+      "difficulty": "Difficulty"
+    },
+    "statValue": "{{label}}: {{value}} out of 10",
+    "abilities": "Abilities",
+    "passive": "Passive",
+    "abilityLabel": "{{slot}}: {{name}}",
+    "cooldown": "Cooldown {{value}}s",
+    "cost": "Cost {{value}}",
+    "skins": "Skins and artwork",
+    "skinsHint": "Tap a skin to view it full screen, share it or save it as a wallpaper.",
+    "skinLabel": "{{name}}, skin {{index}} of {{count}}",
+    "defaultSkin": "Classic",
+    "lore": "Story",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "tips": "Playing as {{name}}"
+  },
+  "skins": {
+    "close": "Close",
+    "count": "{{index}} / {{count}}",
+    "share": "Share or save",
+    "sharing": "Preparing…",
+    "preview": "Lock screen",
+    "frameHint": "Drag sideways to choose the part to keep",
+    "shareFailed": "Couldn’t prepare the picture. Check your connection and try again.",
+    "wallpaperHint": "To use it as a wallpaper, choose Save Image, then set it from Photos.",
+    "shareFramed": "Share or save this part",
+    "shape": {
+      "tall": "Tall",
+      "wide": "Wide"
     }
   }
 }

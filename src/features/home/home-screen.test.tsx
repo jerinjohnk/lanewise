@@ -42,6 +42,18 @@ describe('parseRiotId', () => {
 });
 
 describe('HomeScreen', () => {
+  it('opens a free champion from the weekly strip', async () => {
+    mockApi(base);
+    await renderWithClient(<HomeScreen />);
+
+    await fireEvent.press(await screen.findByTestId(testIdFor(TEST_IDS.home.rotationItem, 0)));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/champion/[key]',
+      params: { key: '22' },
+    });
+  });
+
   it('finds a player, opens the profile already filled in, and remembers them', async () => {
     mockApi({ ...base, '/by-riot-id/Mossglow/NA1': { body: profile } });
     const client = makeTestClient();

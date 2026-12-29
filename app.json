@@ -9,11 +9,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "app.lanewise.mobile"
+      "bundleIdentifier": "app.lanewise.mobile",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Lanewise saves champion artwork to your photo library when you choose Save Image."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#090D13",
+        "backgroundColor": "#010A13",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -26,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#090D13",
+          "backgroundColor": "#010A13",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -44,7 +47,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

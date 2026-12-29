@@ -100,6 +100,8 @@ const participantSchema = z.object({
 const matchDetailSchema = z.object({
   id: z.string(),
   queueId: z.number(),
+  // 11 is Summoner's Rift. Older servers leave it out.
+  mapId: z.number().default(0),
   endedAt: z.number(),
   durationSec: z.number(),
   teams: z.array(teamSchema),
@@ -178,7 +180,58 @@ const clashSchema = z.array(
 const staticDataSchema = z.object({
   version: z.string(),
   partial: z.boolean().optional(),
-  champions: z.record(z.string(), z.object({ name: z.string(), image: z.string() })),
+  champions: z.record(
+    z.string(),
+    z.object({
+      name: z.string(),
+      // The champion's Data Dragon id, which is also its image file name ("MissFortune").
+      image: z.string(),
+      // Roles ("Mage", "Support"). Missing from the server's stand-in table.
+      tags: z.array(z.string()).default([]),
+    }),
+  ),
+});
+
+const buildsSchema = z.object({
+  builds: z.array(
+    z.object({
+      participantId: z.number(),
+      puuid: z.string(),
+      // The ability slot (1 to 4: Q, W, E, R) taken at each champion level, in order.
+      skillOrder: z.array(z.number()),
+      purchases: z.array(z.object({ at: z.number(), itemId: z.number() })),
+    }),
+  ),
+  // Where everyone stood at each one-minute frame, and what fell where. Players are in
+  // participant order (the first five are the blue side). Older servers leave it out.
+  replay: z
+    .object({
+      frames: z.array(
+        z.object({
+          at: z.number(),
+          players: z.array(
+            z.object({ x: z.number(), y: z.number(), level: z.number(), gold: z.number() }),
+          ),
+        }),
+      ),
+      events: z.array(
+        z.object({
+          at: z.number(),
+          // kill, tower, inhibitor, dragon, baron, herald, grubs or atakhan.
+          kind: z.string(),
+          x: z.number(),
+          y: z.number(),
+          // Participant numbers (1 to 10); 0 when there was none.
+          actor: z.number(),
+          victim: z.number(),
+          // The side it counted for: 100 is blue, 200 is red.
+          team: z.number(),
+          assists: z.array(z.number()),
+          detail: z.string(),
+        }),
+      ),
+    })
+    .default({ frames: [], events: [] }),
 });
 
 type Rank = z.infer<typeof rankSchema>;
@@ -193,6 +246,9 @@ type Ladder = z.infer<typeof ladderSchema>;
 type LadderEntry = Ladder['entries'][number];
 type ClashSlot = z.infer<typeof clashSchema>[number];
 type StaticData = z.infer<typeof staticDataSchema>;
+type Build = z.infer<typeof buildsSchema>['builds'][number];
+type Replay = z.infer<typeof buildsSchema>['replay'];
+type ReplayEvent = Replay['events'][number];
 type LadderQueue = 'solo' | 'flex';
 
 const enc = encodeURIComponent;
@@ -220,6 +276,9 @@ const fetchMatchPage = (platform: string, puuid: string, start: number, signal?:
 const fetchMatch = (platform: string, id: string, signal?: AbortSignal) =>
   request(`/v1/matches/${platform}/${id}`, { schema: matchDetailSchema, signal });
 
+const fetchBuilds = (platform: string, id: string, signal?: AbortSignal) =>
+  request(`/v1/matches/${platform}/${id}/builds`, { schema: buildsSchema, signal });
+
 const fetchMastery = (platform: string, puuid: string, signal?: AbortSignal) =>
   request(`/v1/players/${platform}/${puuid}/mastery`, { schema: z.array(masterySchema), signal });
 
@@ -242,6 +301,7 @@ const fetchStaticData = (signal?: AbortSignal) =>
   request('/v1/static/champions', { schema: staticDataSchema, signal });
 
 export {
+  fetchBuilds,
   fetchChallenges,
   fetchClash,
   fetchLadder,
@@ -255,6 +315,7 @@ export {
   fetchStatus,
 };
 export type {
+  Build,
   Challenges,
   ClashSlot,
   LadderEntry,
@@ -266,5 +327,7 @@ export type {
   Participant,
   Profile,
   Rank,
+  Replay,
+  ReplayEvent,
   StaticData,
 };

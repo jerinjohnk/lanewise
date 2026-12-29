@@ -22,8 +22,8 @@ const styles = StyleSheet.create((theme) => ({
   text: { flex: 1, gap: theme.space.xs },
   title: {
     fontSize: theme.font.display,
-    fontWeight: '800',
-    letterSpacing: -0.5,
+    fontFamily: theme.family.display,
+    fontWeight: '700',
     color: theme.colors.text,
   },
   subtitle: { fontSize: theme.font.small, color: theme.colors.textMuted },

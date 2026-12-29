@@ -11,7 +11,14 @@ import {
   matchRegion,
 } from './riot.mjs';
 import { createFixtureService, createLiveService } from './service.mjs';
-import { shapeChallenges, shapeClash, shapeMatchSummary, shapeRanks } from './shape.mjs';
+import {
+  shapeBuilds,
+  shapeReplay,
+  shapeChallenges,
+  shapeClash,
+  shapeMatchSummary,
+  shapeRanks,
+} from './shape.mjs';
 
 const call = async (handler, url, method = 'GET') => {
   let status = 0;
@@ -64,6 +71,14 @@ test('fixture mode answers every route the app uses', async () => {
   const detail = await call(handler, `/v1/matches/na1/${matches.json.items[0].id}`);
   assert.equal(detail.json.participants.length, 10);
   assert.ok(detail.json.participants.some((p) => p.puuid === puuid));
+  const builds = await call(handler, `/v1/matches/na1/${matches.json.items[0].id}/builds`);
+  assert.equal(builds.json.builds.length, 10);
+  assert.ok(builds.json.builds[0].skillOrder.length >= 10);
+  assert.ok(builds.json.builds[0].purchases.length > 2);
+  assert.equal(detail.json.mapId, 11);
+  assert.ok(builds.json.replay.frames.length > 5);
+  assert.equal(builds.json.replay.frames[0].players.length, 10);
+  assert.ok(builds.json.replay.events.some((event) => event.kind === 'kill'));
 
   for (const path of [
     `/v1/players/na1/${puuid}`,
@@ -272,4 +287,106 @@ test('a full rate window answers 429 instead of queueing past the app’s timeou
   const acquire = createLimiter([{ max: 1, ms: 60_000 }], () => 0, 5000);
   await acquire();
   await assert.rejects(acquire(), (error) => error.status === 429);
+});
+
+test('shapeBuilds keeps each player’s ability order and purchases, minus undone ones', () => {
+  const event = (type, timestamp, rest) => ({ type, timestamp, participantId: 1, ...rest });
+  const { builds } = shapeBuilds({
+    info: {
+      participants: [
+        { participantId: 2, puuid: 'b' },
+        { participantId: 1, puuid: 'a' },
+      ],
+      frames: [
+        {
+          events: [
+            event('ITEM_PURCHASED', 4000, { itemId: 1055 }),
+            event('ITEM_PURCHASED', 5000, { itemId: 2003 }),
+            event('ITEM_UNDO', 6000, { beforeId: 2003, afterId: 0 }),
+            event('SKILL_LEVEL_UP', 7000, { skillSlot: 1, levelUpType: 'NORMAL' }),
+          ],
+        },
+        {
+          events: [
+            event('SKILL_LEVEL_UP', 90000, { skillSlot: 3, levelUpType: 'NORMAL' }),
+            event('SKILL_LEVEL_UP', 95000, { skillSlot: 4, levelUpType: 'EVOLVE' }),
+            event('ITEM_SOLD', 99000, { itemId: 1055 }),
+            { type: 'WARD_PLACED', timestamp: 99500, creatorId: 1 },
+          ],
+        },
+      ],
+    },
+  });
+  assert.deepEqual(builds, [
+    { participantId: 1, puuid: 'a', skillOrder: [1, 3], purchases: [{ at: 4, itemId: 1055 }] },
+    { participantId: 2, puuid: 'b', skillOrder: [], purchases: [] },
+  ]);
+});
+
+test('shapeReplay keeps positions per frame and the kills, towers and monsters', () => {
+  const at = (id, x, y) => [id, { position: { x, y }, level: id, totalGold: id * 100 }];
+  const { frames, events } = shapeReplay({
+    info: {
+      participants: [{ participantId: 6 }, { participantId: 1 }],
+      frames: [
+        {
+          timestamp: 0,
+          participantFrames: Object.fromEntries([at(1, 500, 600), at(6, 14000, 14100)]),
+          events: [],
+        },
+        {
+          timestamp: 60021,
+          participantFrames: Object.fromEntries([at(1, 900, 800), at(6, 13000, 13100)]),
+          events: [
+            {
+              type: 'CHAMPION_KILL',
+              timestamp: 45000,
+              killerId: 6,
+              victimId: 1,
+              assistingParticipantIds: [7],
+              position: { x: 10, y: 20 },
+            },
+            { type: 'CHAMPION_KILL', timestamp: 46000, killerId: 0, victimId: 6 },
+            {
+              type: 'BUILDING_KILL',
+              timestamp: 50000,
+              killerId: 1,
+              teamId: 200,
+              buildingType: 'TOWER_BUILDING',
+              laneType: 'MID_LANE',
+              position: { x: 30, y: 40 },
+            },
+            {
+              type: 'ELITE_MONSTER_KILL',
+              timestamp: 55000,
+              killerId: 6,
+              killerTeamId: 200,
+              monsterType: 'DRAGON',
+              monsterSubType: 'FIRE_DRAGON',
+              position: { x: 50, y: 60 },
+            },
+            { type: 'ELITE_MONSTER_KILL', timestamp: 56000, monsterType: 'SOMETHING_NEW' },
+            { type: 'WARD_PLACED', timestamp: 57000, creatorId: 1 },
+          ],
+        },
+      ],
+    },
+  });
+  assert.deepEqual(frames[1], {
+    at: 60,
+    players: [
+      { x: 900, y: 800, level: 1, gold: 100 },
+      { x: 13000, y: 13100, level: 6, gold: 600 },
+    ],
+  });
+  assert.deepEqual(
+    events.map((e) => [e.kind, e.at, e.team, e.actor, e.victim, e.detail]),
+    [
+      ['kill', 45, 200, 6, 1, ''],
+      ['kill', 46, 100, 0, 6, ''],
+      ['tower', 50, 100, 1, 0, 'MID_LANE'],
+      ['dragon', 55, 200, 6, 0, 'FIRE_DRAGON'],
+    ],
+  );
+  assert.deepEqual(events[0].assists, [7]);
 });

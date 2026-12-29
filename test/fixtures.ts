@@ -14,4 +14,4 @@ const mockApi = (routes: Routes) => {
 };
 
 export { mockApi };
-export { detail, match, profile, staticData } from './samples';
+export { builds, championFile, detail, match, profile, staticData } from './samples';

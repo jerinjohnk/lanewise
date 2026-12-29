@@ -48,7 +48,7 @@ const persister = createSyncStoragePersister({
 const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   persister,
   maxAge: PERSIST_MAX_AGE,
-  buster: 'v1',
+  buster: 'v3',
   hydrateOptions: { defaultOptions: { queries: { gcTime: PERSIST_MAX_AGE } } },
   dehydrateOptions: {
     // "Has data", not "last fetch succeeded": a failed refresh keeps its data in memory,

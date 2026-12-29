@@ -71,6 +71,15 @@ const RootLayout = () => {
           {/* The profile draws its own collapsing top bar. */}
           <Stack.Screen name="player/[platform]/[puuid]" options={{ headerShown: false }} />
           <Stack.Screen name="match/[platform]/[id]" options={{ title: '' }} />
+          {/* The back button floats over the splash art. */}
+          <Stack.Screen
+            name="champion/[key]/index"
+            options={{ title: '', headerTransparent: true }}
+          />
+          <Stack.Screen
+            name="champion/[key]/skins"
+            options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+          />
           <Stack.Screen
             name="region"
             options={{ title: t('region.title'), presentation: 'modal' }}

@@ -22,7 +22,9 @@ import { TEST_IDS, testIdFor } from '@/lib/test-ids';
 import { matchOptions, staticDataOptions } from '@/queries/riot';
 import { useIsOnline } from '@/queries/use-is-online';
 
+import { BuildSection } from './build-section';
 import { CompareBar } from './compare-bar';
+import { ReplaySection } from './replay-section';
 import { ScoreboardRow } from './scoreboard-row';
 
 const BLUE = 100;
@@ -104,10 +106,18 @@ const MatchBody = ({ match, platform, focus }: BodyProps) => {
         ))}
       </Animated.View>
 
+      <Animated.View entering={FadeInDown.delay(140).duration(300)}>
+        <BuildSection match={match} platform={platform} assets={assets} focus={focus} />
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(180).duration(300)}>
+        <ReplaySection match={match} platform={platform} assets={assets} />
+      </Animated.View>
+
       {[blue, red].map((team, teamIndex) => (
         <Animated.View
           key={team.id}
-          entering={FadeInDown.delay(160 + teamIndex * 80).duration(300)}
+          entering={FadeInDown.delay(200 + teamIndex * 80).duration(300)}
           style={styles.board}
         >
           <View style={styles.boardHead}>

@@ -34,18 +34,19 @@ a native dependency changes.
 
 ## What is where
 
-| Folder                   | Holds                                                            |
-| ------------------------ | ---------------------------------------------------------------- |
-| `server/`                | The API proxy that holds the Riot key                            |
-| `src/app/`               | Routes only: four tabs, the profile, a match, the region picker  |
-| `src/features/home`      | Riot ID search, recent players, free rotation, server status     |
-| `src/features/player`    | The profile: header, ranks, matches, trends, mastery, challenges |
-| `src/features/insights`  | Trend maths, computed on the device from cached matches          |
-| `src/features/match`     | Team comparison and scoreboard                                   |
-| `src/features/ladder`    | Challenger ladder                                                |
-| `src/features/clash`     | Clash schedule                                                   |
-| `src/components/ui`      | Shared pieces: press feedback, segmented control, ring, bars     |
-| `src/api`, `src/queries` | Request functions with zod schemas; query keys and cache times   |
+| Folder                   | Holds                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `server/`                | The API proxy that holds the Riot key                                                                       |
+| `src/app/`               | Routes only: four tabs, the profile, a match, the region picker                                             |
+| `src/features/home`      | Riot ID search, recent players, free rotation, server status                                                |
+| `src/features/player`    | The profile: header, ranks, matches, trends, mastery, challenges                                            |
+| `src/features/insights`  | Trend maths, computed on the device from cached matches                                                     |
+| `src/features/match`     | Team comparison, each player's build, map replay, scoreboard                                                |
+| `src/features/champions` | Champion wall, champion detail, full-screen artwork (tall or wide) with share, save and lock-screen framing |
+| `src/features/ladder`    | Challenger ladder                                                                                           |
+| `src/features/clash`     | Clash schedule                                                                                              |
+| `src/components/ui`      | Shared pieces: press feedback, segmented control, ring, bars                                                |
+| `src/api`, `src/queries` | Request functions with zod schemas; query keys and cache times                                              |
 
 ## Riot policy notes
 
