@@ -18,10 +18,10 @@ differ, the text says so.
    product in the Riot Developer Portal, and set it as `RIOT_API_KEY` on the server once
    approved. Riot reviews the product itself, so have a TestFlight or internal-test build ready
    to show them.
-2. **A privacy policy at a public URL.** Both stores require one. `privacy-policy.md` in this
-   folder is a draft; put your support email in it and host it (GitHub Pages on this repo is
-   enough).
-3. **A support URL.** A page with a contact address. The same site can hold both.
+2. **A privacy policy at a public URL.** Both stores require one. The page lives in
+   `site/privacy/index.html` and is published to GitHub Pages by the `Pages` workflow at
+   `https://jerinjohnk.github.io/lanewise/privacy/`.
+3. **A support URL.** `site/index.html`, published at `https://jerinjohnk.github.io/lanewise/`.
 4. **Developer accounts.** Apple Developer Program, and a Google Play developer account. A
    personal Play account created since late 2023 must run a closed test with at least 12
    testers for 14 days before it can publish to production; check the current rule in Play
@@ -122,7 +122,7 @@ Lanewise isn't endorsed by Riot Games and doesn't reflect the views or opinions 
 | Promotional text (167 of 170) | `See how your League games are changing. Look up any player, replay a match on the map minute by minute, and study the ability order and item purchases behind each win.` |
 | Description                   | The shared description above                                                                                                                                              |
 | Keywords (97 of 100)          | `league,legends,match history,champion,ranked,tracker,replay,skins,wallpaper,clash,summoner,ladder`                                                                       |
-| Support URL                   | **you**                                                                                                                                                                   |
+| Support URL                   | `https://jerinjohnk.github.io/lanewise/`                                                                                                                                  |
 | Marketing URL (optional)      | **you**, or leave empty                                                                                                                                                   |
 | Copyright                     | `2026 <your name or company>` (**you**)                                                                                                                                   |
 | Version                       | `1.0.0`                                                                                                                                                                   |
@@ -133,7 +133,7 @@ replays): Apple indexes those on its own.
 
 ### App Privacy
 
-- Privacy Policy URL: **you** (the hosted `privacy-policy.md`).
+- Privacy Policy URL: `https://jerinjohnk.github.io/lanewise/privacy/`
 - Data collection: **Data Not Collected**.
 
 That answer rests on these facts, so re-check them if the app changes: there is no account, no
@@ -256,7 +256,7 @@ requirements.
 
 | Section            | Answer                                                                       |
 | ------------------ | ---------------------------------------------------------------------------- |
-| Privacy policy     | **you** (the hosted `privacy-policy.md`)                                     |
+| Privacy policy     | `https://jerinjohnk.github.io/lanewise/privacy/`                             |
 | Ads                | No, the app does not contain ads                                             |
 | App access         | All functionality is available without special access                        |
 | Content rating     | Questionnaire below                                                          |
