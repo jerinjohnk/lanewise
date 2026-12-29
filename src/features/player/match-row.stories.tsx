@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 
 import { MatchRow } from './match-row';
-import { match, staticData } from '../../../test/fixtures';
+import { match, staticData } from '../../../test/samples';
 
 const meta = {
   title: 'Player/MatchRow',
