@@ -32,6 +32,8 @@ jobs:
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test --ci --coverage
+      - name: Server tests
+        run: pnpm server:test
       - name: Dependency versions match the SDK
         run: npx expo-doctor@latest
       # A report, not a gate, while the starter's infrastructure is still waiting for the
