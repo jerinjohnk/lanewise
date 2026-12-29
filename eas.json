@@ -27,7 +27,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "preview",
-        "EXPO_PUBLIC_API_URL": "https://api.lanewise.example"
+        "EXPO_PUBLIC_API_URL": "https://lanewise-api.onrender.com"
       }
     },
     "production": {
@@ -35,7 +35,7 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://api.lanewise.example"
+        "EXPO_PUBLIC_API_URL": "https://lanewise-api.onrender.com"
       }
     }
   },

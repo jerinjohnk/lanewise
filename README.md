@@ -74,5 +74,5 @@ maestro test -e APP_ID=<bundle identifier> .maestro/smoke.yaml   # release or pr
 ## Release
 
 `eas.json` has `development`, `simulator`, `preview` and `production` build profiles.
-`preview` and `production` point at `https://api.lanewise.example`, a placeholder: set
-each to where the API is hosted before the first build.
+`preview` and `production` point at `https://lanewise-api.onrender.com`, the API on
+Render (see [server/README.md](server/README.md)).
