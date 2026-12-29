@@ -1,0 +1,270 @@
+// Everything the app asks the Lanewise API (server/) for. The API holds the Riot key and
+// returns trimmed payloads; these schemas are the contract with server/shape.mjs.
+import { z } from 'zod';
+
+import { request } from './client';
+
+const MATCH_PAGE_SIZE = 10;
+
+const rankSchema = z.object({
+  queue: z.enum(['solo', 'flex']),
+  tier: z.string(),
+  division: z.string(),
+  lp: z.number(),
+  wins: z.number(),
+  losses: z.number(),
+  hotStreak: z.boolean(),
+});
+
+const masterySchema = z.object({
+  championId: z.number(),
+  level: z.number(),
+  points: z.number(),
+  lastPlayedAt: z.number(),
+});
+
+const profileSchema = z.object({
+  puuid: z.string(),
+  gameName: z.string(),
+  tagLine: z.string(),
+  platform: z.string(),
+  profileIconId: z.number(),
+  level: z.number(),
+  ranks: z.array(rankSchema),
+  masteryTop: z.array(masterySchema),
+  masteryScore: z.number(),
+});
+
+const matchSummarySchema = z.object({
+  id: z.string(),
+  queueId: z.number(),
+  endedAt: z.number(),
+  durationSec: z.number(),
+  win: z.boolean(),
+  remake: z.boolean(),
+  championId: z.number(),
+  champLevel: z.number(),
+  position: z.string(),
+  kills: z.number(),
+  deaths: z.number(),
+  assists: z.number(),
+  cs: z.number(),
+  csPerMin: z.number(),
+  csAt10: z.number(),
+  visionScore: z.number(),
+  visionPerMin: z.number(),
+  gold: z.number(),
+  damage: z.number(),
+  damagePerMin: z.number(),
+  killParticipation: z.number(),
+  items: z.array(z.number()),
+  spells: z.array(z.number()),
+});
+
+const matchPageSchema = z.object({
+  items: z.array(matchSummarySchema),
+  nextStart: z.number().nullable(),
+});
+
+const teamSchema = z.object({
+  id: z.number(),
+  win: z.boolean(),
+  kills: z.number(),
+  gold: z.number(),
+  damage: z.number(),
+  vision: z.number(),
+  towers: z.number(),
+  dragons: z.number(),
+  barons: z.number(),
+  heralds: z.number(),
+});
+
+const participantSchema = z.object({
+  puuid: z.string(),
+  gameName: z.string(),
+  tagLine: z.string(),
+  teamId: z.number(),
+  championId: z.number(),
+  champLevel: z.number(),
+  position: z.string(),
+  kills: z.number(),
+  deaths: z.number(),
+  assists: z.number(),
+  cs: z.number(),
+  gold: z.number(),
+  damage: z.number(),
+  visionScore: z.number(),
+  items: z.array(z.number()),
+});
+
+const matchDetailSchema = z.object({
+  id: z.string(),
+  queueId: z.number(),
+  endedAt: z.number(),
+  durationSec: z.number(),
+  teams: z.array(teamSchema),
+  participants: z.array(participantSchema),
+});
+
+const pointsSchema = z.object({
+  level: z.string(),
+  current: z.number(),
+  max: z.number(),
+  percentile: z.number(),
+});
+
+const challengesSchema = z.object({
+  total: pointsSchema,
+  categories: z.array(pointsSchema.extend({ key: z.string() })),
+  top: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string(),
+      description: z.string(),
+      level: z.string(),
+      value: z.number(),
+      nextValue: z.number(),
+      percentile: z.number(),
+    }),
+  ),
+});
+
+const ladderSchema = z.object({
+  tier: z.string(),
+  entries: z.array(
+    z.object({
+      position: z.number(),
+      puuid: z.string(),
+      gameName: z.string(),
+      tagLine: z.string(),
+      lp: z.number(),
+      wins: z.number(),
+      losses: z.number(),
+      hotStreak: z.boolean(),
+    }),
+  ),
+});
+
+const rotationSchema = z.object({
+  freeChampionIds: z.array(z.number()),
+  newPlayerChampionIds: z.array(z.number()),
+});
+
+const statusSchema = z.object({
+  name: z.string(),
+  notices: z.array(
+    z.object({
+      id: z.number(),
+      kind: z.enum(['incident', 'maintenance']),
+      severity: z.string(),
+      title: z.string(),
+      detail: z.string(),
+      updatedAt: z.number(),
+    }),
+  ),
+});
+
+const clashSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    day: z.string(),
+    registrationAt: z.number(),
+    startAt: z.number(),
+    cancelled: z.boolean(),
+  }),
+);
+
+const staticDataSchema = z.object({
+  version: z.string(),
+  partial: z.boolean().optional(),
+  champions: z.record(z.string(), z.object({ name: z.string(), image: z.string() })),
+});
+
+type Rank = z.infer<typeof rankSchema>;
+type Mastery = z.infer<typeof masterySchema>;
+type Profile = z.infer<typeof profileSchema>;
+type MatchSummary = z.infer<typeof matchSummarySchema>;
+type MatchPage = z.infer<typeof matchPageSchema>;
+type MatchDetail = z.infer<typeof matchDetailSchema>;
+type Participant = z.infer<typeof participantSchema>;
+type Challenges = z.infer<typeof challengesSchema>;
+type Ladder = z.infer<typeof ladderSchema>;
+type LadderEntry = Ladder['entries'][number];
+type ClashSlot = z.infer<typeof clashSchema>[number];
+type StaticData = z.infer<typeof staticDataSchema>;
+type LadderQueue = 'solo' | 'flex';
+
+const enc = encodeURIComponent;
+
+const fetchProfileByRiotId = (
+  platform: string,
+  gameName: string,
+  tagLine: string,
+  signal?: AbortSignal,
+) =>
+  request(`/v1/players/${platform}/by-riot-id/${enc(gameName)}/${enc(tagLine)}`, {
+    schema: profileSchema,
+    signal,
+  });
+
+const fetchProfile = (platform: string, puuid: string, signal?: AbortSignal) =>
+  request(`/v1/players/${platform}/${puuid}`, { schema: profileSchema, signal });
+
+const fetchMatchPage = (platform: string, puuid: string, start: number, signal?: AbortSignal) =>
+  request(`/v1/players/${platform}/${puuid}/matches?start=${start}&count=${MATCH_PAGE_SIZE}`, {
+    schema: matchPageSchema,
+    signal,
+  });
+
+const fetchMatch = (platform: string, id: string, signal?: AbortSignal) =>
+  request(`/v1/matches/${platform}/${id}`, { schema: matchDetailSchema, signal });
+
+const fetchMastery = (platform: string, puuid: string, signal?: AbortSignal) =>
+  request(`/v1/players/${platform}/${puuid}/mastery`, { schema: z.array(masterySchema), signal });
+
+const fetchChallenges = (platform: string, puuid: string, signal?: AbortSignal) =>
+  request(`/v1/players/${platform}/${puuid}/challenges`, { schema: challengesSchema, signal });
+
+const fetchLadder = (platform: string, queue: LadderQueue, signal?: AbortSignal) =>
+  request(`/v1/platform/${platform}/ladder/${queue}`, { schema: ladderSchema, signal });
+
+const fetchRotation = (platform: string, signal?: AbortSignal) =>
+  request(`/v1/platform/${platform}/rotation`, { schema: rotationSchema, signal });
+
+const fetchStatus = (platform: string, signal?: AbortSignal) =>
+  request(`/v1/platform/${platform}/status`, { schema: statusSchema, signal });
+
+const fetchClash = (platform: string, signal?: AbortSignal) =>
+  request(`/v1/platform/${platform}/clash`, { schema: clashSchema, signal });
+
+const fetchStaticData = (signal?: AbortSignal) =>
+  request('/v1/static/champions', { schema: staticDataSchema, signal });
+
+export {
+  fetchChallenges,
+  fetchClash,
+  fetchLadder,
+  fetchMastery,
+  fetchMatch,
+  fetchMatchPage,
+  fetchProfile,
+  fetchProfileByRiotId,
+  fetchRotation,
+  fetchStaticData,
+  fetchStatus,
+};
+export type {
+  Challenges,
+  ClashSlot,
+  LadderEntry,
+  LadderQueue,
+  Mastery,
+  MatchDetail,
+  MatchPage,
+  MatchSummary,
+  Participant,
+  Profile,
+  Rank,
+  StaticData,
+};

@@ -1,0 +1,88 @@
+{
+  "skills": {
+    "argent-create-e2e": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "08f1e3718deb4e83322bff20665c12f8932509f2e2b3b4d906b3e02c177a9441",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-create-e2e/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "argent-lens": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "7bb5541d4c7968bb9aeabb6aa237cdeebc6bbfef4fd6e0619325a52a4b6dd58f",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-lens/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "argent-metro-debugger": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "bb7db85947af2f5faf31b3d1d560e1290bde9ec39d7b47a9c14f3cdecc6c6166",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-metro-debugger/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "argent-profiler": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "8069add443463c7ffee582c4537530bc514cd32a4f875b71bd360e430f7a2f63",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-profiler/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "argent-targets": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "11638567b6c82450176d79145392ca73c2b59fe6eca389a45af07e7b086d0c30",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-targets/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "argent-ui-testing": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "computedHash": "7be982669cf9b7885c874c74a1cc40c979c00e55f60b2865b8c5e5ff927d6f4b",
+      "ref": "v0.40.0",
+      "skillPath": "packages/skills/skills/argent-ui-testing/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github"
+    },
+    "github-actions": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "ad180ec4e5dbc0b73695c269cd9e1bae465222ab7afb27ea4df2c162efcaadee",
+      "skillPath": "skills/github-actions/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    },
+    "react-native-best-practices": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "03a527a04426ca72763396170997a51d6d07600100a549f09915a6b4e8dc10c1",
+      "skillPath": "skills/react-native-best-practices/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    },
+    "upgrading-react-native": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "c35cbd36fed8075e657160bee9cc7f06c839a008595a5b2f5b65480b865cfbf6",
+      "skillPath": "skills/upgrading-react-native/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-native-skills": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "90da57bae48f3e5c53c0aa83348a246c535f1fe7a27e2df12082542edd4fe642",
+      "skillPath": "skills/react-native-skills/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "writing-react-native-storybook-stories": {
+      "commit": "dc5de30ee712bbe99fcfdc7c53c4bda9320c9e46",
+      "computedHash": "ea595eedd1c632f3a54c72f4938c235ddf801bfd623acff46564fac0d6eea3d4",
+      "skillPath": "skills/writing-react-native-storybook-stories/SKILL.md",
+      "source": "storybookjs/react-native",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

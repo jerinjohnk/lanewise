@@ -1,0 +1,19 @@
+# `pnpm add` saves exact versions. `expo install` writes its own `~` ranges, which is what
+# keeps a package inside the SDK's tested line; the lockfile pins both.
+savePrefix: ''
+# pnpm fails an install when a dependency has a build script nobody ruled on.
+# true = the app or toolchain needs it; false = optional, skip it. When an install stops
+# with ERR_PNPM_IGNORED_BUILDS, add each named package here with a verdict.
+allowBuilds:
+  '@fails-components/webtransport-transport-http3-quiche': false
+  '@parcel/watcher': false
+  # Only Rozenite's optional standalone window needs the Electron binary.
+  electron: false
+  esbuild: false
+  msgpackr-extract: false
+  node-pty: false
+  sharp: false
+  tree-sitter: false
+  tree-sitter-javascript: false
+  tree-sitter-typescript: false
+  unrs-resolver: true

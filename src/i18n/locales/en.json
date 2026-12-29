@@ -1,0 +1,171 @@
+{
+  "tabs": {
+    "home": "Search",
+    "ladder": "Ladder",
+    "clash": "Clash",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Lanewise",
+    "tagline": "See how your game is changing, match by match.",
+    "searchPlaceholder": "Game name #TAG",
+    "searchLabel": "Riot ID",
+    "search": "Search",
+    "searching": "Searching",
+    "recents": "Recent players",
+    "clear": "Clear",
+    "remove": "Remove {{name}}",
+    "noRecents": "Players you look up appear here.",
+    "rotation": "Free this week",
+    "error": {
+      "format": "Enter a Riot ID with its tag, like Name#NA1.",
+      "notFound": "No player with that Riot ID on {{region}}. Check the tag and the region.",
+      "offline": "You're offline. Search needs a connection.",
+      "busy": "Too many requests right now. Try again in a moment.",
+      "generic": "Couldn't search right now. Try again."
+    }
+  },
+  "region": {
+    "title": "Region",
+    "change": "Region: {{region}}. Change region"
+  },
+  "player": {
+    "level": "Level {{level}}",
+    "unranked": "Unranked",
+    "queue": { "solo": "Solo / Duo", "flex": "Flex" },
+    "record": "{{wins}}W {{losses}}L",
+    "lp": "{{lp}} LP",
+    "winRate": "{{rate}} win rate",
+    "hotStreak": "On a win streak",
+    "back": "Back",
+    "segment": {
+      "matches": "Matches",
+      "insights": "Trends",
+      "champions": "Champions",
+      "challenges": "Challenges"
+    },
+    "noMatches": "No recent matches on this server.",
+    "sectionFailed": "Couldn't load this section.",
+    "loadMoreFailed": "Couldn't load more",
+    "end": "That's every recent match"
+  },
+  "match": {
+    "victory": "Victory",
+    "defeat": "Defeat",
+    "remake": "Remake",
+    "kda": "{{ratio}} KDA",
+    "csPerMin": "{{value}} CS/min",
+    "blue": "Blue team",
+    "red": "Red team",
+    "compare": "Team comparison",
+    "stat": {
+      "kills": "Kills",
+      "gold": "Gold",
+      "damage": "Damage to champions",
+      "vision": "Vision score",
+      "towers": "Towers",
+      "dragons": "Dragons",
+      "barons": "Barons"
+    }
+  },
+  "insights": {
+    "summary": "Last {{games}} games",
+    "wins": "{{rate}} wins",
+    "kda": "{{ratio}} KDA",
+    "form": "Recent form, newest first",
+    "needMore": "Play a few more games to see trends.",
+    "average": "average",
+    "game": "Game {{index}} of {{count}}",
+    "vsEarlier": "vs earlier games",
+    "steady": "Steady",
+    "improved": "Biggest improvement: {{metric}}",
+    "slipped": "Slipped most: {{metric}}",
+    "metric": {
+      "cs": "CS per minute",
+      "vision": "Vision per minute",
+      "deaths": "Deaths per game",
+      "kp": "Kill participation",
+      "damage": "Damage per minute"
+    }
+  },
+  "mastery": {
+    "level": "Level {{level}}",
+    "points": "{{points}} pts",
+    "empty": "No champion mastery yet."
+  },
+  "challenges": {
+    "total": "Challenge points",
+    "top": "Top {{percent}}",
+    "empty": "No challenge progress yet.",
+    "category": {
+      "COMBAT": "Combat",
+      "EXPERTISE": "Expertise",
+      "TEAMWORK": "Teamwork",
+      "COLLECTION": "Collection",
+      "VETERANCY": "Veterancy"
+    }
+  },
+  "ladder": {
+    "title": "Ladder",
+    "subtitle": "Top of Challenger on {{region}}",
+    "empty": "The ladder is empty right now.",
+    "unknown": "Unknown player"
+  },
+  "clash": {
+    "title": "Clash",
+    "subtitle": "Upcoming tournaments on {{region}}",
+    "empty": "No Clash tournaments are scheduled.",
+    "registration": "Lock-in opens {{time}}",
+    "cancelled": "Cancelled"
+  },
+  "settings": {
+    "title": "Settings",
+    "theme": "Appearance",
+    "themeOption": { "system": "System", "light": "Light", "dark": "Dark" },
+    "region": "Region",
+    "about": "About",
+    "version": "Version {{version}}"
+  },
+  "legal": {
+    "notice": "Lanewise isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."
+  },
+  "status": {
+    "refreshing": "Refreshing…",
+    "offline": "Offline · showing saved data",
+    "refreshFailed": "Couldn't refresh · showing saved data",
+    "loading": "Loading"
+  },
+  "action": {
+    "retry": "Retry"
+  },
+  "problem": {
+    "offline": {
+      "title": "You're offline",
+      "body": "We'll load this when you're back."
+    },
+    "notFound": {
+      "title": "Not found",
+      "body": "This is no longer available."
+    },
+    "badResponse": {
+      "title": "Unexpected response",
+      "body": "Please try again."
+    },
+    "timeout": {
+      "title": "This is taking too long",
+      "body": "We'll keep trying."
+    },
+    "busy": {
+      "title": "Too many requests",
+      "body": "Riot limits how often we can ask. Try again in a moment."
+    },
+    "server": {
+      "title": "Something went wrong",
+      "body": "We'll keep trying."
+    },
+    "unknown": {
+      "title": "Couldn't load this",
+      "body": "Check your connection."
+    }
+  }
+}

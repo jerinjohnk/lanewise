@@ -1,0 +1,15 @@
+# Generated, vendored or owned by a tool. Formatting a vendored skill changes its hash,
+# and its next update then reports it as edited.
+/ios
+/android
+/.expo
+/dist
+/coverage
+/assets
+/.claude
+/.agents
+/.argent
+/.rnstorybook/storybook.requires.ts
+pnpm-lock.yaml
+skills-lock.json
+expo-env.d.ts

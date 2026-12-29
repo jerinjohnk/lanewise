@@ -27,8 +27,8 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
+- Install packages with `npx @expo/agent-cli install <package>` or `npx expo install <package>`; both resolve SDK-compatible versions. Tools with no native code (lint, test, dev tooling) may be added with `pnpm add -D`.
+- Before you declare a task done, run the checks under "Before calling work done" below.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
 
 <!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
@@ -81,3 +81,56 @@ If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or give
 Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
 
 <!-- END EXPO AGENT CLI MANAGED BLOCK -->
+
+## This project's rules
+
+Read `docs/conventions.md` before writing or reviewing code. The short version:
+
+### State
+
+Ask of every piece of state: can the server tell me this again?
+
+| Kind                                 | Where it goes                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| Server data                          | TanStack Query, one key per request, built in a key factory under `src/queries/` |
+| User choice (ids, toggles, settings) | Zustand slice in `src/store/app-store.ts`, saved through MMKV                    |
+| Loading or error flag                | Nowhere: read `isPending`, `isError`, mutation `status`                          |
+| Derived value                        | Nowhere: compute in render or in a query's `select`                              |
+| One screen only                      | `useState` or a route param                                                      |
+
+Never copy query data into a store, never keep a loading flag in a store, never `useEffect`
+one source into another. Full rules: the `rn-query-zustand-state` skill.
+
+### Performance
+
+- React Compiler is on. Do not add `memo`, `useMemo` or `useCallback`; do not disable a
+  `react-hooks/*` lint rule (the compiler then skips that component silently).
+- Declare handlers before anything that uses them, and pass list rows one stable handler
+  from the screen, never an inline arrow in `renderItem`.
+- Lists of data use FlashList; images use `expo-image`; styles come from
+  `react-native-unistyles` and read tokens from the theme.
+- Nothing heavy on the boot path: `test/boot-path.test.ts` lists what `src/app/_layout.tsx`
+  may not reach. Load a heavy screen's library inside that screen.
+- No barrel files (`export *`), no relative imports that climb two levels; use `@/`.
+- Measure before optimising (`react-native-best-practices` skill), and record the number.
+
+### Tests
+
+- Every interactive element gets a `testID` from `src/lib/test-ids.ts`; list items are keyed
+  by position. Jest, Maestro and Argent all use the same ids.
+- Render through `renderWithClient` from `@/lib/test-utils` and `await` it.
+- Central mocks live in `test/setup.ts`; do not mock those modules again in a test.
+- A test must be able to fail and must cover a branch no other test covers.
+- Every shared component has a `*.stories.tsx`; `test/stories.test.tsx` renders them all.
+
+### Before calling work done
+
+`pnpm typecheck && pnpm lint && pnpm test`, and for a change that touches startup, lists
+or dependencies also `pnpm bundle:check`.
+
+### Tooling
+
+- Debug with Rozenite panels in React Native DevTools (press `j` in Metro) and drive the
+  running app with Argent. Storybook is the `/storybook` route in development builds.
+- Third-party agent skills are pinned in `skills-lock.json`; update them with
+  `pnpm skills:update`, never by editing the files.

@@ -1,0 +1,51 @@
+# Cold start, look a player up, open a match and come back.
+#
+#   pnpm server                       (sample data is enough: no Riot key needed)
+#   maestro test -e APP_ID=<bundle identifier> .maestro/smoke.yaml
+#
+# Run it against a release or preview build. `clearState` also wipes the address a
+# development build uses to find Metro, so a development build stops at its launcher.
+# With several devices connected, pick one: maestro --device <id> test ...
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'home.search-input'
+    timeout: 30000
+- tapOn:
+    id: 'home.search-input'
+- inputText: 'Mossglow#NA1'
+- tapOn:
+    id: 'home.search-button'
+- extendedWaitUntil:
+    visible:
+      id: 'player.match-item.0'
+    timeout: 15000
+- tapOn:
+    id: 'player.segment.1'
+- assertVisible: 'CS per minute'
+- tapOn:
+    id: 'player.segment.0'
+- tapOn:
+    id: 'player.match-item.0'
+- assertVisible: 'Team comparison'
+# `back` is the Android system button; iOS has only the header button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: 'BackButton'
+- assertVisible:
+    id: 'player.match-item.0'
+- tapOn:
+    id: 'player.back-button'
+- assertVisible:
+    id: 'home.recent-item.0'

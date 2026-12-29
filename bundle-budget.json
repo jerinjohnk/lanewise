@@ -1,0 +1,5 @@
+{
+  "maxKb": 6144,
+  "maxGrowthPercent": 5,
+  "baselineKb": 5460
+}

@@ -1,0 +1,24 @@
+# Render Blueprint for the Lanewise API (the proxy in server/). The app itself is not
+# deployed here. In Render: New > Blueprint, pick this repository, then enter the Riot key
+# when asked. See server/README.md.
+services:
+  - type: web
+    name: lanewise-api
+    runtime: node
+    plan: free
+    # Only changes under server/ trigger a deploy. It has no dependencies to install.
+    rootDir: server
+    buildCommand: echo "nothing to build"
+    startCommand: node index.mjs
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: HOST
+        value: 0.0.0.0
+      # Render sits in front of the service: read the caller from X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: 1
+      # Asked for in the dashboard, never stored in the repository.
+      - key: RIOT_API_KEY
+        sync: false

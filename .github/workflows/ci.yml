@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_PUBLIC_API_URL: https://api.test
+      EXPO_PUBLIC_APP_ENV: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Formatting
+        run: pnpm exec prettier --check .
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test --ci --coverage
+      - name: Dependency versions match the SDK
+        run: npx expo-doctor@latest
+      # A report, not a gate, while the starter's infrastructure is still waiting for the
+      # features that use it. Remove continue-on-error once it reports nothing.
+      - name: Unused files, exports and dependencies
+        run: pnpm deadcode
+        continue-on-error: true
+      - name: Bundle size budget
+        run: pnpm bundle:check

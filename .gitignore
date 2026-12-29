@@ -36,8 +36,13 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-example
-
 # generated native folders
 /ios
 /android
+
+# test and e2e output
+coverage/
+.maestro/reports/
+
+# API proxy secrets (the Riot key lives here, never in the app)
+server/.env
